@@ -7,16 +7,16 @@ using UltimatePagination.Abstraction;
 using UltimatePagination.EF;
 using UltimateUtils.Extensions;
 
-namespace UltimateFlags.EF.Storages;
+namespace UltimateFlags.EF.Repositories;
 
-public class FlagQueryStorage : IFlagQueryStorage
+public class FlagQueryRepository : IFlagQueryRepository
 {
-    private readonly ILogger<FlagQueryStorage> _logger;
+    private readonly ILogger<FlagQueryRepository> _logger;
 
     private readonly FlagDbContext _flagDbContext;
 
-    public FlagQueryStorage(
-        ILogger<FlagQueryStorage> logger,
+    public FlagQueryRepository(
+        ILogger<FlagQueryRepository> logger,
         FlagDbContext flagDbContext)
     {
         _logger = logger;

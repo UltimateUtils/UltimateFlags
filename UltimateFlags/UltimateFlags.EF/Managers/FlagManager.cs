@@ -4,7 +4,7 @@ using UltimateFlags.Abstraction.Contracts;
 using UltimateFlags.Abstraction.Entities;
 using UltimateFlags.Abstraction.Exceptions.ClientFaults;
 using UltimateFlags.Abstraction.Exceptions.ServerFaults;
-using UltimateFlags.EF.Storages;
+using UltimateFlags.EF.Repositories;
 using UltimateFlags.Helpers;
 using UltimatePagination;
 using UltimatePagination.Abstraction;
@@ -16,44 +16,44 @@ internal class FlagManager : IFlagManager
 {
     private readonly ILogger<FlagManager> _logger;
 
-    private readonly IFlagQueryStorage _flagQueryStorage;
+    private readonly IFlagQueryRepository _flagQueryRepository;
 
-    private readonly IFlagCommandStorage _flagCommandStorage;
+    private readonly IFlagCommandRepository _flagCommandRepository;
 
     public FlagManager(
         ILogger<FlagManager> logger,
-        IFlagQueryStorage flagQueryStorage,
-        IFlagCommandStorage flagCommandStorage)
+        IFlagQueryRepository flagQueryRepository,
+        IFlagCommandRepository flagCommandRepository)
     {
         _logger = logger;
-        _flagQueryStorage = flagQueryStorage;
-        _flagCommandStorage = flagCommandStorage;
+        _flagQueryRepository = flagQueryRepository;
+        _flagCommandRepository = flagCommandRepository;
     }
 
     public Flag Create(Flag entity)
     {
-        return _flagCommandStorage.Create(entity);
+        return _flagCommandRepository.Create(entity);
     }
 
     public Flag? Read(Guid id, bool? deleted = false)
     {
-        return _flagQueryStorage.Read(id, deleted);
+        return _flagQueryRepository.Read(id, deleted);
     }
 
     public Flag? Read(string name, Guid? parentId)
     {
-        return _flagQueryStorage.Read(name, parentId);
+        return _flagQueryRepository.Read(name, parentId);
     }
 
     public Flag? Read(string key)
     {
-        return _flagQueryStorage.Read(key);
+        return _flagQueryRepository.Read(key);
     }
 
     public IPagedList<Flag> GetAllDeleted(int pageNumber, int pageSize)
     {
         return
-            _flagQueryStorage
+            _flagQueryRepository
                 .ReadAllDeleted()
                 .Paginate(pageNumber, pageSize);
     }
@@ -65,7 +65,7 @@ internal class FlagManager : IFlagManager
         int pageSize)
     {
         return
-            _flagQueryStorage
+            _flagQueryRepository
                 .List(
                     searchString,
                     isOn,
@@ -76,13 +76,13 @@ internal class FlagManager : IFlagManager
     public Flag Update(Guid id, FlagUpdateRequest updateRequest)
     {
         Flag entity =
-            _flagCommandStorage.Get(id)
+            _flagCommandRepository.Get(id)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(Update)}(id, contract)",
             };
 
-        return _flagCommandStorage.Update(entity.UpdatedFrom(updateRequest), updateRequest.ConcurrencyToken);
+        return _flagCommandRepository.Update(entity.UpdatedFrom(updateRequest), updateRequest.ConcurrencyToken);
     }
 
     public List<Flag> Delete(Guid id, Guid? concurrencyToken = null)
@@ -105,7 +105,7 @@ internal class FlagManager : IFlagManager
 
     public bool Exists(Guid id, bool? deleted = false)
     {
-        return _flagQueryStorage.Exists(id, deleted);
+        return _flagQueryRepository.Exists(id, deleted);
     }
 
     public bool Exists(
@@ -113,17 +113,17 @@ internal class FlagManager : IFlagManager
         Guid? parentId,
         bool? deleted = false)
     {
-        return _flagQueryStorage.Exists(name, parentId, deleted);
+        return _flagQueryRepository.Exists(name, parentId, deleted);
     }
 
     public void Enable(Guid id)
     {
-        int enabledCount = _flagCommandStorage.Enable(id);
+        int enabledCount = _flagCommandRepository.Enable(id);
 
         if (enabledCount == 1)
             return;
 
-        Flag? flag = _flagQueryStorage.Read(id);
+        Flag? flag = _flagQueryRepository.Read(id);
 
         if (flag is null)
         {
@@ -141,12 +141,12 @@ internal class FlagManager : IFlagManager
 
     public void Enable(string key)
     {
-        int enabledCount = _flagCommandStorage.Enable(key);
+        int enabledCount = _flagCommandRepository.Enable(key);
 
         if (enabledCount == 1)
             return;
 
-        Flag? flag = _flagQueryStorage.Read(key);
+        Flag? flag = _flagQueryRepository.Read(key);
 
         if (flag is null)
         {
@@ -164,12 +164,12 @@ internal class FlagManager : IFlagManager
 
     public void Enable(string name, Guid? parentId)
     {
-        int enabledCount = _flagCommandStorage.Enable(name, parentId);
+        int enabledCount = _flagCommandRepository.Enable(name, parentId);
 
         if (enabledCount == 1)
             return;
 
-        Flag? flag = _flagQueryStorage.Read(name, parentId);
+        Flag? flag = _flagQueryRepository.Read(name, parentId);
 
         if (flag is null)
         {
@@ -187,12 +187,12 @@ internal class FlagManager : IFlagManager
 
     public void Disable(Guid id)
     {
-        int disabledCount = _flagCommandStorage.Disable(id);
+        int disabledCount = _flagCommandRepository.Disable(id);
 
         if (disabledCount == 1)
             return;
 
-        Flag? flag = _flagQueryStorage.Read(id);
+        Flag? flag = _flagQueryRepository.Read(id);
 
         if (flag is null)
         {
@@ -210,12 +210,12 @@ internal class FlagManager : IFlagManager
 
     public void Disable(string key)
     {
-        int disabledCount = _flagCommandStorage.Disable(key);
+        int disabledCount = _flagCommandRepository.Disable(key);
 
         if (disabledCount == 1)
             return;
 
-        Flag? flag = _flagQueryStorage.Read(key);
+        Flag? flag = _flagQueryRepository.Read(key);
 
         if (flag is null)
         {
@@ -233,12 +233,12 @@ internal class FlagManager : IFlagManager
 
     public void Disable(string name, Guid? parentId)
     {
-        int disabledCount = _flagCommandStorage.Disable(name, parentId);
+        int disabledCount = _flagCommandRepository.Disable(name, parentId);
 
         if (disabledCount == 1)
             return;
 
-        Flag? flag = _flagQueryStorage.Read(name, parentId);
+        Flag? flag = _flagQueryRepository.Read(name, parentId);
 
         if (flag is null)
         {
@@ -260,7 +260,7 @@ internal class FlagManager : IFlagManager
 
         bool[] isOns =
         [
-            .. _flagQueryStorage
+            .. _flagQueryRepository
                 .ReadAll(ancestorKeys)
                 /*.Where(x => x.IsOn)*/ // todo - performance check
                 .Select(x => x.IsOn)
@@ -274,7 +274,7 @@ internal class FlagManager : IFlagManager
     {
         try
         {
-            return _flagCommandStorage.SaveChanges();
+            return _flagCommandRepository.SaveChanges();
         }
         catch (DbUpdateConcurrencyException e)
         {
@@ -294,22 +294,22 @@ internal class FlagManager : IFlagManager
 
     public async Task<Flag> CreateAsync(Flag entity, CancellationToken cancellationToken = default)
     {
-        return await _flagCommandStorage.CreateAsync(entity, cancellationToken);
+        return await _flagCommandRepository.CreateAsync(entity, cancellationToken);
     }
 
     public async Task<Flag?> ReadAsync(Guid id, bool? deleted, CancellationToken cancellationToken = default)
     {
-        return await _flagQueryStorage.ReadAsync(id, deleted, cancellationToken: cancellationToken);
+        return await _flagQueryRepository.ReadAsync(id, deleted, cancellationToken: cancellationToken);
     }
 
     public async Task<Flag?> ReadAsync(string name, Guid? parentId, CancellationToken cancellationToken = default)
     {
-        return await _flagQueryStorage.ReadAsync(name, parentId, cancellationToken);
+        return await _flagQueryRepository.ReadAsync(name, parentId, cancellationToken);
     }
 
     public async Task<Flag?> ReadAsync(string key, CancellationToken cancellationToken = default)
     {
-        return await _flagQueryStorage.ReadAsync(key, cancellationToken);
+        return await _flagQueryRepository.ReadAsync(key, cancellationToken);
     }
 
     public async Task<IPagedList<Flag>> GetAllDeletedAsync(
@@ -319,7 +319,7 @@ internal class FlagManager : IFlagManager
     {
         return
             await
-                _flagQueryStorage
+                _flagQueryRepository
                     .ReadAllDeleted()
                     .PaginateAsync(pageNumber, pageSize, cancellationToken);
     }
@@ -332,7 +332,7 @@ internal class FlagManager : IFlagManager
         CancellationToken cancellationToken = default)
     {
         return
-            _flagQueryStorage
+            _flagQueryRepository
                 .ListAsync(
                     searchString,
                     isOn,
@@ -347,13 +347,13 @@ internal class FlagManager : IFlagManager
         CancellationToken cancellationToken = default)
     {
         Flag entity =
-            await _flagCommandStorage.GetAsync(id, cancellationToken: cancellationToken)
+            await _flagCommandRepository.GetAsync(id, cancellationToken: cancellationToken)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(UpdateAsync)}(id, contract)",
             };
 
-        return _flagCommandStorage.Update(entity.UpdatedFrom(updateRequest), updateRequest.ConcurrencyToken);
+        return _flagCommandRepository.Update(entity.UpdatedFrom(updateRequest), updateRequest.ConcurrencyToken);
     }
 
     public async Task<List<Flag>> DeleteAsync(
@@ -397,7 +397,7 @@ internal class FlagManager : IFlagManager
         bool? deleted,
         CancellationToken cancellationToken = default)
     {
-        return await _flagQueryStorage.ExistsAsync(id, deleted, cancellationToken);
+        return await _flagQueryRepository.ExistsAsync(id, deleted, cancellationToken);
     }
 
     public async Task<bool> ExistsAsync(
@@ -406,17 +406,17 @@ internal class FlagManager : IFlagManager
         bool? deleted,
         CancellationToken cancellationToken = default)
     {
-        return await _flagQueryStorage.ExistsAsync(name, parentId, deleted, cancellationToken);
+        return await _flagQueryRepository.ExistsAsync(name, parentId, deleted, cancellationToken);
     }
 
     public async Task EnableAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        int enabledCount = await _flagCommandStorage.EnableAsync(id, cancellationToken);
+        int enabledCount = await _flagCommandRepository.EnableAsync(id, cancellationToken);
 
         if (enabledCount == 1)
             return;
 
-        Flag? flag = await _flagQueryStorage.ReadAsync(id, cancellationToken: cancellationToken);
+        Flag? flag = await _flagQueryRepository.ReadAsync(id, cancellationToken: cancellationToken);
 
         if (flag is null)
         {
@@ -434,12 +434,12 @@ internal class FlagManager : IFlagManager
 
     public async Task EnableAsync(string key, CancellationToken cancellationToken = default)
     {
-        int enabledCount = await _flagCommandStorage.EnableAsync(key, cancellationToken);
+        int enabledCount = await _flagCommandRepository.EnableAsync(key, cancellationToken);
 
         if (enabledCount == 1)
             return;
 
-        Flag? flag = await _flagQueryStorage.ReadAsync(key, cancellationToken);
+        Flag? flag = await _flagQueryRepository.ReadAsync(key, cancellationToken);
 
         if (flag is null)
         {
@@ -460,12 +460,12 @@ internal class FlagManager : IFlagManager
         Guid? parentId,
         CancellationToken cancellationToken = default)
     {
-        int enabledCount = await _flagCommandStorage.EnableAsync(name, parentId, cancellationToken);
+        int enabledCount = await _flagCommandRepository.EnableAsync(name, parentId, cancellationToken);
 
         if (enabledCount == 1)
             return;
 
-        Flag? flag = await _flagQueryStorage.ReadAsync(name, parentId, cancellationToken);
+        Flag? flag = await _flagQueryRepository.ReadAsync(name, parentId, cancellationToken);
 
         if (flag is null)
         {
@@ -483,12 +483,12 @@ internal class FlagManager : IFlagManager
 
     public async Task DisableAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        int disabledCount = await _flagCommandStorage.DisableAsync(id, cancellationToken);
+        int disabledCount = await _flagCommandRepository.DisableAsync(id, cancellationToken);
 
         if (disabledCount == 1)
             return;
 
-        Flag? flag = await _flagQueryStorage.ReadAsync(id, cancellationToken: cancellationToken);
+        Flag? flag = await _flagQueryRepository.ReadAsync(id, cancellationToken: cancellationToken);
 
         if (flag is null)
         {
@@ -506,12 +506,12 @@ internal class FlagManager : IFlagManager
 
     public async Task DisableAsync(string key, CancellationToken cancellationToken = default)
     {
-        int disabledCount = await _flagCommandStorage.DisableAsync(key, cancellationToken);
+        int disabledCount = await _flagCommandRepository.DisableAsync(key, cancellationToken);
 
         if (disabledCount == 1)
             return;
 
-        Flag? flag = await _flagQueryStorage.ReadAsync(key, cancellationToken);
+        Flag? flag = await _flagQueryRepository.ReadAsync(key, cancellationToken);
 
         if (flag is null)
         {
@@ -532,12 +532,12 @@ internal class FlagManager : IFlagManager
         Guid? parentId,
         CancellationToken cancellationToken = default)
     {
-        int disabledCount = await _flagCommandStorage.DisableAsync(name, parentId, cancellationToken);
+        int disabledCount = await _flagCommandRepository.DisableAsync(name, parentId, cancellationToken);
 
         if (disabledCount == 1)
             return;
 
-        Flag? flag = await _flagQueryStorage.ReadAsync(name, parentId, cancellationToken);
+        Flag? flag = await _flagQueryRepository.ReadAsync(name, parentId, cancellationToken);
 
         if (flag is null)
         {
@@ -558,7 +558,7 @@ internal class FlagManager : IFlagManager
         string[] ancestorKeys = [.. key.GetAncestorKeys(inclusive: true)];
 
         bool[] isOns =
-            await _flagQueryStorage
+            await _flagQueryRepository
                 .ReadAll(ancestorKeys)
                 /*.Where(x => x.IsOn)*/ // todo - performance check
                 .Select(x => x.IsOn)
@@ -572,7 +572,7 @@ internal class FlagManager : IFlagManager
     {
         try
         {
-            return await _flagCommandStorage.SaveChangesAsync(cancellationToken);
+            return await _flagCommandRepository.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException e)
         {
@@ -593,27 +593,27 @@ internal class FlagManager : IFlagManager
     private IEnumerable<Flag> _Delete(Guid id, Guid? concurrencyToken)
     {
         Flag rootToDelete =
-            _flagCommandStorage.Get(id, deleted: false)
+            _flagCommandRepository.Get(id, deleted: false)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_Delete)}(id)",
             };
 
-        Flag deletedRoot = _flagCommandStorage.Delete(rootToDelete, concurrencyToken);
+        Flag deletedRoot = _flagCommandRepository.Delete(rootToDelete, concurrencyToken);
 
         yield return deletedRoot;
 
-        IEnumerable<Flag> secondGeneration = _flagCommandStorage.GetAll(parentId: deletedRoot.Id, deleted: false);
+        IEnumerable<Flag> secondGeneration = _flagCommandRepository.GetAll(parentId: deletedRoot.Id, deleted: false);
         Queue<Flag> flagsToDelete = new(secondGeneration);
 
         while (flagsToDelete.Count > 0)
         {
             Flag curr = flagsToDelete.Dequeue();
-            Flag deleted = _flagCommandStorage.Delete(curr);
+            Flag deleted = _flagCommandRepository.Delete(curr);
 
             yield return deleted;
 
-            IEnumerable<Flag> nextGeneration = _flagCommandStorage.GetAll(parentId: deleted.Id, deleted: false);
+            IEnumerable<Flag> nextGeneration = _flagCommandRepository.GetAll(parentId: deleted.Id, deleted: false);
 
             // todo - improve with PushRange()
             foreach (Flag nextFlag in nextGeneration)
@@ -626,27 +626,27 @@ internal class FlagManager : IFlagManager
     private async Task<IEnumerable<Flag>> _DeleteAsync(Guid id, Guid? concurrencyToken, CancellationToken cancellationToken = default)
     {
         Flag rootToDelete =
-            await _flagCommandStorage.GetAsync(id, deleted: false, cancellationToken: cancellationToken)
+            await _flagCommandRepository.GetAsync(id, deleted: false, cancellationToken: cancellationToken)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_DeleteAsync)}(id)",
             };
 
-        Flag deletedRoot = _flagCommandStorage.Delete(rootToDelete, concurrencyToken);
+        Flag deletedRoot = _flagCommandRepository.Delete(rootToDelete, concurrencyToken);
 
         List<Flag> ret = [deletedRoot];
 
-        Flag[] secondGeneration = await _flagCommandStorage.GetAll(parentId: deletedRoot.Id, deleted: false).ToArrayAsync(cancellationToken);
+        Flag[] secondGeneration = await _flagCommandRepository.GetAll(parentId: deletedRoot.Id, deleted: false).ToArrayAsync(cancellationToken);
         Queue<Flag> flagsToDelete = new(secondGeneration);
 
         while (flagsToDelete.Count > 0)
         {
             Flag curr = flagsToDelete.Dequeue();
-            Flag deleted = _flagCommandStorage.Delete(curr);
+            Flag deleted = _flagCommandRepository.Delete(curr);
 
             ret.Add(deleted);
 
-            Flag[] nextGeneration = await _flagCommandStorage.GetAll(parentId: deleted.Id, deleted: false).ToArrayAsync(cancellationToken);
+            Flag[] nextGeneration = await _flagCommandRepository.GetAll(parentId: deleted.Id, deleted: false).ToArrayAsync(cancellationToken);
 
             // todo - improve with PushRange()
             foreach (Flag nextFlag in nextGeneration)
@@ -661,27 +661,27 @@ internal class FlagManager : IFlagManager
     private IEnumerable<Flag> _Purge(Guid id, Guid? concurrencyToken)
     {
         Flag rootToDelete =
-            _flagQueryStorage.Read(id, deleted: true)
+            _flagQueryRepository.Read(id, deleted: true)
             ?? throw new FlagNotDeleted
             {
                 Area = $"{nameof(FlagManager)}.{nameof(Delete)}(id)",
             };
 
-        Flag purgedRoot = _flagCommandStorage.Purge(rootToDelete, concurrencyToken);
+        Flag purgedRoot = _flagCommandRepository.Purge(rootToDelete, concurrencyToken);
 
         yield return purgedRoot;
 
-        IEnumerable<Flag> secondGeneration = _flagCommandStorage.GetAll(parentId: purgedRoot.Id, deleted: true);
+        IEnumerable<Flag> secondGeneration = _flagCommandRepository.GetAll(parentId: purgedRoot.Id, deleted: true);
         Queue<Flag> flagsToPurge = new(secondGeneration);
 
         while (flagsToPurge.Count > 0)
         {
             Flag curr = flagsToPurge.Dequeue();
-            Flag purged = _flagCommandStorage.Purge(curr);
+            Flag purged = _flagCommandRepository.Purge(curr);
 
             yield return purged;
 
-            IEnumerable<Flag> nextGeneration = _flagCommandStorage.GetAll(parentId: purged.Id, deleted: true);
+            IEnumerable<Flag> nextGeneration = _flagCommandRepository.GetAll(parentId: purged.Id, deleted: true);
 
             // todo - improve with PushRange()
             foreach (Flag nextFlag in nextGeneration)
@@ -694,27 +694,27 @@ internal class FlagManager : IFlagManager
     private async Task<IEnumerable<Flag>> _PurgeAsync(Guid id, Guid? concurrencyToken, CancellationToken cancellationToken = default)
     {
         Flag rootToDelete =
-            await _flagQueryStorage.ReadAsync(id, deleted: true, cancellationToken: cancellationToken)
+            await _flagQueryRepository.ReadAsync(id, deleted: true, cancellationToken: cancellationToken)
             ?? throw new FlagNotDeleted
             {
                 Area = $"{nameof(FlagManager)}.{nameof(Delete)}(id)",
             };
 
-        Flag purgedRoot = _flagCommandStorage.Purge(rootToDelete, concurrencyToken);
+        Flag purgedRoot = _flagCommandRepository.Purge(rootToDelete, concurrencyToken);
 
         List<Flag> ret = [purgedRoot];
 
-        Flag[] secondGeneration = await _flagCommandStorage.GetAll(parentId: purgedRoot.Id, deleted: true).ToArrayAsync(cancellationToken);
+        Flag[] secondGeneration = await _flagCommandRepository.GetAll(parentId: purgedRoot.Id, deleted: true).ToArrayAsync(cancellationToken);
         Queue<Flag> flagsToPurge = new(secondGeneration);
 
         while (flagsToPurge.Count > 0)
         {
             Flag curr = flagsToPurge.Dequeue();
-            Flag purged = _flagCommandStorage.Purge(curr);
+            Flag purged = _flagCommandRepository.Purge(curr);
 
             ret.Add(purged);
 
-            Flag[] nextGeneration = await _flagCommandStorage.GetAll(parentId: purged.Id, deleted: true).ToArrayAsync(cancellationToken);
+            Flag[] nextGeneration = await _flagCommandRepository.GetAll(parentId: purged.Id, deleted: true).ToArrayAsync(cancellationToken);
 
             // todo - improve with PushRange()
             foreach (Flag nextFlag in nextGeneration)
@@ -729,7 +729,7 @@ internal class FlagManager : IFlagManager
     private IEnumerable<Flag> _Restore(Guid id, Guid? concurrencyToken = null)
     {
         Flag leafToRestore =
-            _flagCommandStorage.Get(id, deleted: null)
+            _flagCommandRepository.Get(id, deleted: null)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_Delete)}(id)",
@@ -743,12 +743,12 @@ internal class FlagManager : IFlagManager
             };
         }
 
-        Flag restoreResponse = _flagCommandStorage.Restore(leafToRestore, concurrencyToken);
+        Flag restoreResponse = _flagCommandRepository.Restore(leafToRestore, concurrencyToken);
 
         yield return restoreResponse;
 
         Flag restoredLeaf =
-            _flagCommandStorage.Get(restoreResponse.Id, deleted: null, includeParent: true)
+            _flagCommandRepository.Get(restoreResponse.Id, deleted: null, includeParent: true)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",
@@ -765,11 +765,11 @@ internal class FlagManager : IFlagManager
         {
             while (curr.Parent is { DeletedAt: not null })
             {
-                Flag restored = _flagCommandStorage.Restore(curr.Parent);
+                Flag restored = _flagCommandRepository.Restore(curr.Parent);
                 yield return restored;
 
                 curr =
-                    _flagCommandStorage.Get(restored.Id, deleted: null, includeParent: true)
+                    _flagCommandRepository.Get(restored.Id, deleted: null, includeParent: true)
                     ?? throw new FlagNotFound
                     {
                         Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",
@@ -781,7 +781,7 @@ internal class FlagManager : IFlagManager
     private async Task<IEnumerable<Flag>> _RestoreAsync(Guid id, Guid? concurrencyToken = null, CancellationToken cancellationToken = default)
     {
         Flag leafToRestore =
-            await _flagCommandStorage.GetAsync(id, deleted: null, cancellationToken: cancellationToken)
+            await _flagCommandRepository.GetAsync(id, deleted: null, cancellationToken: cancellationToken)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_Delete)}(id)",
@@ -795,12 +795,12 @@ internal class FlagManager : IFlagManager
             };
         }
 
-        Flag restoreResponse = _flagCommandStorage.Restore(leafToRestore, concurrencyToken);
+        Flag restoreResponse = _flagCommandRepository.Restore(leafToRestore, concurrencyToken);
 
         List<Flag> ret = [restoreResponse];
 
         Flag restoredLeaf =
-            await _flagCommandStorage.GetAsync(restoreResponse.Id, deleted: null, includeParent: true, cancellationToken)
+            await _flagCommandRepository.GetAsync(restoreResponse.Id, deleted: null, includeParent: true, cancellationToken)
             ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",
@@ -818,11 +818,11 @@ internal class FlagManager : IFlagManager
         {
             while (curr.Parent is { DeletedAt: not null })
             {
-                Flag restored = _flagCommandStorage.Restore(curr.Parent);
+                Flag restored = _flagCommandRepository.Restore(curr.Parent);
                 yield return restored;
 
                 curr =
-                    _flagCommandStorage.Get(restored.Id, deleted: null, includeParent: true)
+                    _flagCommandRepository.Get(restored.Id, deleted: null, includeParent: true)
                     ?? throw new FlagNotFound
                     {
                         Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",

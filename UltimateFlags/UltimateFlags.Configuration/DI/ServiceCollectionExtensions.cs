@@ -5,8 +5,8 @@ using UltimateFlags.Abstraction.Entities;
 using UltimateFlags.Abstraction.Services;
 using UltimateFlags.Configuration.Config;
 using UltimateFlags.Configuration.Managers;
+using UltimateFlags.Configuration.Repositories;
 using UltimateFlags.Configuration.Services;
-using UltimateFlags.Configuration.Storages;
 
 namespace UltimateFlags.Configuration.DI;
 
@@ -16,8 +16,8 @@ public static class ServiceCollectionExtensions
     {
         services._AddUltimateFlagConfiguration(configuration);
 
-        services.AddScoped<IFlagQueryStorage, FlagQueryStorage>();
-        services.AddScoped<IFlagCommandStorage, FlagCommandStorage>();
+        services.AddScoped<IFlagQueryRepository, FlagQueryRepository>();
+        services.AddScoped<IFlagCommandRepository, FlagCommandRepository>();
         services.AddScoped<IFlagManager, FlagManager>();
         services.AddScoped<IFlagService, FlagService>();
         services.AddScoped<IFlagCacheService, FlagCacheService>();
@@ -31,8 +31,8 @@ public static class ServiceCollectionExtensions
     {
         services._AddFlagsComplex(configuration);
 
-        services.AddScoped<IFlagQueryStorage, Storages.ReadOnly.FlagQueryStorage>();
-        services.AddScoped<IFlagCommandStorage, Storages.ReadOnly.FlagCommandStorage>();
+        services.AddScoped<IFlagQueryRepository, Repositories.ReadOnly.FlagQueryRepository>();
+        services.AddScoped<IFlagCommandRepository, Repositories.ReadOnly.FlagCommandRepository>();
         services.AddScoped<IFlagManager, FlagManager>();
         services.AddScoped<IFlagService, FlagService>();
         services.AddScoped<IFlagCacheService, FlagCacheService>();
@@ -46,8 +46,8 @@ public static class ServiceCollectionExtensions
     {
         services._AddUltimateFlagConfiguration(configuration);
 
-        services.AddScoped<IFlagQueryStorage, FlagQueryStorage>();
-        services.AddScoped<IFlagCommandStorage, FlagCommandStorage>();
+        services.AddScoped<IFlagQueryRepository, FlagQueryRepository>();
+        services.AddScoped<IFlagCommandRepository, FlagCommandRepository>();
         services.AddScoped<IFlagManager, FlagManager>();
         services.AddSingleton<IFlagService, Services.Singleton.FlagService>();
         services.AddSingleton<IFlagCacheService, Services.Singleton.FlagCacheService>();
@@ -61,8 +61,8 @@ public static class ServiceCollectionExtensions
     {
         services._AddFlagsComplex(configuration);
 
-        services.AddScoped<IFlagQueryStorage, Storages.ReadOnly.FlagQueryStorage>();
-        services.AddScoped<IFlagCommandStorage, Storages.ReadOnly.FlagCommandStorage>();
+        services.AddScoped<IFlagQueryRepository, Repositories.ReadOnly.FlagQueryRepository>();
+        services.AddScoped<IFlagCommandRepository, Repositories.ReadOnly.FlagCommandRepository>();
         services.AddScoped<IFlagManager, FlagManager>();
         services.AddSingleton<IFlagService, Services.Singleton.FlagService>();
         services.AddSingleton<IFlagCacheService, Services.Singleton.FlagCacheService>();

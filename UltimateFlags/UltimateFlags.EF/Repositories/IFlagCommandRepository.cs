@@ -1,8 +1,8 @@
 using UltimateFlags.Abstraction.Entities;
 
-namespace UltimateFlags.EF.Storages;
+namespace UltimateFlags.EF.Repositories;
 
-internal interface IFlagCommandStorage
+internal interface IFlagCommandRepository
 {
     public Flag? Get(Guid id, bool? deleted = false, bool includeParent = false);
 

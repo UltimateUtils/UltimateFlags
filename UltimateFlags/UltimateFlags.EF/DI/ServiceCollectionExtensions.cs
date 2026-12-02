@@ -5,8 +5,8 @@ using UltimateFlags.Abstraction.Config;
 using UltimateFlags.Abstraction.Services;
 using UltimateFlags.EF.Db;
 using UltimateFlags.EF.Managers;
+using UltimateFlags.EF.Repositories;
 using UltimateFlags.EF.Services;
-using UltimateFlags.EF.Storages;
 using UltimateFlags.Utils;
 
 namespace UltimateFlags.EF.DI;
@@ -30,8 +30,8 @@ public static class ServiceCollectionExtensions
         // services.AddMemoryCache();
         services.AddSingleton<FlagCache>();
 
-        services.AddScoped<IFlagQueryStorage, FlagQueryStorage>();
-        services.AddScoped<IFlagCommandStorage, FlagCommandStorage>();
+        services.AddScoped<IFlagQueryRepository, FlagQueryRepository>();
+        services.AddScoped<IFlagCommandRepository, FlagCommandRepository>();
         services.AddScoped<IFlagManager, FlagManager>();
         services.AddScoped<IFlagService, FlagService>();
         services.AddScoped<IFlagCacheService, FlagCacheService>();
@@ -58,8 +58,8 @@ public static class ServiceCollectionExtensions
         // services.AddMemoryCache();
         services.AddSingleton<FlagCache>();
 
-        services.AddScoped<IFlagQueryStorage, FlagQueryStorage>();
-        services.AddScoped<IFlagCommandStorage, FlagCommandStorage>();
+        services.AddScoped<IFlagQueryRepository, FlagQueryRepository>();
+        services.AddScoped<IFlagCommandRepository, FlagCommandRepository>();
         services.AddScoped<IFlagManager, FlagManager>();
         services.AddSingleton<IFlagService, Services.Singleton.FlagService>();
         services.AddSingleton<IFlagCacheService, Services.Singleton.FlagCacheService>();

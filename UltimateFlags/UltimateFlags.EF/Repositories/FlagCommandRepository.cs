@@ -5,16 +5,16 @@ using UltimateFlags.Abstraction.Entities;
 using UltimateFlags.EF.Db;
 using UltimateFlags.Helpers;
 
-namespace UltimateFlags.EF.Storages;
+namespace UltimateFlags.EF.Repositories;
 
-public class FlagCommandStorage : IFlagCommandStorage
+public class FlagCommandRepository : IFlagCommandRepository
 {
-    private readonly ILogger<FlagCommandStorage> _logger;
+    private readonly ILogger<FlagCommandRepository> _logger;
 
     private readonly FlagDbContext _flagDbContext;
 
-    public FlagCommandStorage(
-        ILogger<FlagCommandStorage> logger,
+    public FlagCommandRepository(
+        ILogger<FlagCommandRepository> logger,
         FlagDbContext flagDbContext)
     {
         _logger = logger;

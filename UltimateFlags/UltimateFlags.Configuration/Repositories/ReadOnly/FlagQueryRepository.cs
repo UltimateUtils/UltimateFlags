@@ -5,16 +5,16 @@ using UltimatePagination;
 using UltimatePagination.Abstraction;
 using UltimateUtils.Extensions;
 
-namespace UltimateFlags.Configuration.Storages.ReadOnly;
+namespace UltimateFlags.Configuration.Repositories.ReadOnly;
 
-public class FlagQueryStorage : IFlagQueryStorage
+public class FlagQueryRepository : IFlagQueryRepository
 {
-    private readonly ILogger<FlagQueryStorage> _logger;
+    private readonly ILogger<FlagQueryRepository> _logger;
 
     private readonly FlagsComplex _flagsComplex;
 
-    public FlagQueryStorage(
-        ILogger<FlagQueryStorage> logger,
+    public FlagQueryRepository(
+        ILogger<FlagQueryRepository> logger,
         FlagsComplex flagsComplex)
     {
         _logger = logger;

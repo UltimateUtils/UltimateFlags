@@ -1,9 +1,9 @@
 using UltimateFlags.Abstraction.Entities;
 using UltimatePagination.Abstraction;
 
-namespace UltimateFlags.Configuration.Storages;
+namespace UltimateFlags.Configuration.Repositories;
 
-internal interface IFlagQueryStorage
+internal interface IFlagQueryRepository
 {
     public Flag? Read(Guid id, bool? deleted = false, bool includeParent = false);
 

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using UltimateFlags.Abstraction.Entities;
-using UltimateFlags.Configuration.Storages;
+using UltimateFlags.Configuration.Repositories;
 using UltimateFlags.Helpers;
 using UltimatePagination;
 using UltimatePagination.Abstraction;
@@ -11,35 +11,35 @@ internal class FlagManager : IFlagManager
 {
     private readonly ILogger<FlagManager> _logger;
 
-    private readonly IFlagQueryStorage _flagQueryStorage;
+    private readonly IFlagQueryRepository _flagQueryRepository;
 
     public FlagManager(
         ILogger<FlagManager> logger,
-        IFlagQueryStorage flagQueryStorage)
+        IFlagQueryRepository flagQueryRepository)
     {
         _logger = logger;
-        _flagQueryStorage = flagQueryStorage;
+        _flagQueryRepository = flagQueryRepository;
     }
 
     public Flag? Read(Guid id, bool? deleted = false)
     {
-        return _flagQueryStorage.Read(id, deleted);
+        return _flagQueryRepository.Read(id, deleted);
     }
 
     public Flag? Read(string name, Guid? parentId)
     {
-        return _flagQueryStorage.Read(name, parentId);
+        return _flagQueryRepository.Read(name, parentId);
     }
 
     public Flag? Read(string key)
     {
-        return _flagQueryStorage.Read(key);
+        return _flagQueryRepository.Read(key);
     }
 
     public IPagedList<Flag> GetAllDeleted(int pageNumber, int pageSize)
     {
         return
-            _flagQueryStorage
+            _flagQueryRepository
                 .ReadAllDeleted()
                 .Paginate(pageNumber, pageSize);
     }
@@ -51,7 +51,7 @@ internal class FlagManager : IFlagManager
         int pageSize)
     {
         return
-            _flagQueryStorage
+            _flagQueryRepository
                 .List(
                     searchString,
                     isOn,
@@ -65,7 +65,7 @@ internal class FlagManager : IFlagManager
 
         bool[] isOns =
         [
-            .. _flagQueryStorage
+            .. _flagQueryRepository
                 .ReadAll(ancestorKeys)
                 /*.Where(x => x.IsOn)*/ // todo - performance check
                 .Select(x => x.IsOn)

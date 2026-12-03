@@ -33,6 +33,9 @@ Examples:
     | MyBuilding.Floor26.Room2602.Table2602b | TRUE |
     | MyBuilding.Floor26.Room2602.Table2602c | TRUE |
     | MyBuilding.Floor26.Room2602.Table2602d | TRUE |
+    | NoSuchBuilding                         | FALSE |
+    | MyBuilding.NoSuchFloor                 | FALSE |
+    | MyBuilding.Floor24.Room2401.Table2401a.NoSuchChild | FALSE |
 
 @BeforeScenarioResetBasicFlags
 Scenario Outline: 2. IsOn/Off

@@ -62,11 +62,16 @@ public class FlagQueryRepository : IFlagQueryRepository
     {
         return _readAll().AsQueryable();
 
+        // Missing and soft-deleted flags are skipped, as the EF query filter does,
+        // so IsOn returns false for them instead of throwing.
         IEnumerable<Flag> _readAll()
         {
             foreach (string key in keys)
             {
-                yield return _flagsComplex.ByKey[key];
+                if (_flagsComplex.ByKey.TryGetValue(key, out Flag? flag) && !flag.DeletedAt.HasValue)
+                {
+                    yield return flag;
+                }
             }
         }
     }

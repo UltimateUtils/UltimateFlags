@@ -6,6 +6,7 @@ using UltimateFlags.Abstraction.Exceptions.ClientFaults;
 using UltimateFlags.Abstraction.Exceptions.ServerFaults;
 using UltimateFlags.EF.Repositories;
 using UltimateFlags.Helpers;
+using UltimateFlags.Utils;
 using UltimatePagination;
 using UltimatePagination.Abstraction;
 using UltimatePagination.EF;
@@ -20,14 +21,18 @@ internal class FlagManager : IFlagManager
 
     private readonly IFlagCommandRepository _flagCommandRepository;
 
+    private readonly FlagCache _flagCache;
+
     public FlagManager(
         ILogger<FlagManager> logger,
         IFlagQueryRepository flagQueryRepository,
-        IFlagCommandRepository flagCommandRepository)
+        IFlagCommandRepository flagCommandRepository,
+        FlagCache flagCache)
     {
         _logger = logger;
         _flagQueryRepository = flagQueryRepository;
         _flagCommandRepository = flagCommandRepository;
+        _flagCache = flagCache;
     }
 
     public Flag Create(Flag entity)
@@ -121,7 +126,10 @@ internal class FlagManager : IFlagManager
         int enabledCount = _flagCommandRepository.Enable(id);
 
         if (enabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = _flagQueryRepository.Read(id);
 
@@ -144,7 +152,10 @@ internal class FlagManager : IFlagManager
         int enabledCount = _flagCommandRepository.Enable(key);
 
         if (enabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = _flagQueryRepository.Read(key);
 
@@ -167,7 +178,10 @@ internal class FlagManager : IFlagManager
         int enabledCount = _flagCommandRepository.Enable(name, parentId);
 
         if (enabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = _flagQueryRepository.Read(name, parentId);
 
@@ -190,7 +204,10 @@ internal class FlagManager : IFlagManager
         int disabledCount = _flagCommandRepository.Disable(id);
 
         if (disabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = _flagQueryRepository.Read(id);
 
@@ -213,7 +230,10 @@ internal class FlagManager : IFlagManager
         int disabledCount = _flagCommandRepository.Disable(key);
 
         if (disabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = _flagQueryRepository.Read(key);
 
@@ -236,7 +256,10 @@ internal class FlagManager : IFlagManager
         int disabledCount = _flagCommandRepository.Disable(name, parentId);
 
         if (disabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = _flagQueryRepository.Read(name, parentId);
 
@@ -274,7 +297,12 @@ internal class FlagManager : IFlagManager
     {
         try
         {
-            return _flagCommandRepository.SaveChanges();
+            int savedCount = _flagCommandRepository.SaveChanges();
+
+            if (savedCount > 0)
+                _InvalidateCache();
+
+            return savedCount;
         }
         catch (DbUpdateConcurrencyException e)
         {
@@ -424,7 +452,10 @@ internal class FlagManager : IFlagManager
         int enabledCount = await _flagCommandRepository.EnableAsync(id, cancellationToken);
 
         if (enabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = await _flagQueryRepository.ReadAsync(id, cancellationToken: cancellationToken);
 
@@ -447,7 +478,10 @@ internal class FlagManager : IFlagManager
         int enabledCount = await _flagCommandRepository.EnableAsync(key, cancellationToken);
 
         if (enabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = await _flagQueryRepository.ReadAsync(key, cancellationToken);
 
@@ -473,7 +507,10 @@ internal class FlagManager : IFlagManager
         int enabledCount = await _flagCommandRepository.EnableAsync(name, parentId, cancellationToken);
 
         if (enabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = await _flagQueryRepository.ReadAsync(name, parentId, cancellationToken);
 
@@ -496,7 +533,10 @@ internal class FlagManager : IFlagManager
         int disabledCount = await _flagCommandRepository.DisableAsync(id, cancellationToken);
 
         if (disabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = await _flagQueryRepository.ReadAsync(id, cancellationToken: cancellationToken);
 
@@ -519,7 +559,10 @@ internal class FlagManager : IFlagManager
         int disabledCount = await _flagCommandRepository.DisableAsync(key, cancellationToken);
 
         if (disabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = await _flagQueryRepository.ReadAsync(key, cancellationToken);
 
@@ -545,7 +588,10 @@ internal class FlagManager : IFlagManager
         int disabledCount = await _flagCommandRepository.DisableAsync(name, parentId, cancellationToken);
 
         if (disabledCount == 1)
+        {
+            _InvalidateCache();
             return;
+        }
 
         Flag? flag = await _flagQueryRepository.ReadAsync(name, parentId, cancellationToken);
 
@@ -582,7 +628,12 @@ internal class FlagManager : IFlagManager
     {
         try
         {
-            return await _flagCommandRepository.SaveChangesAsync(cancellationToken);
+            int savedCount = await _flagCommandRepository.SaveChangesAsync(cancellationToken);
+
+            if (savedCount > 0)
+                _InvalidateCache();
+
+            return savedCount;
         }
         catch (DbUpdateConcurrencyException e)
         {
@@ -611,6 +662,14 @@ internal class FlagManager : IFlagManager
             _logger.LogError(e, "{ErrorMessage}", e.Message);
             return 0;
         }
+    }
+
+    // Any write can change the IsOn result of the written flag and of every key below it (and creating a flag can turn
+    // a cached "missing => false" into true), so the whole in-process IsOn cache is cleared rather than single keys.
+    // Other processes sharing the DB still see their own cached values until CacheTimeLimitInSec expires.
+    private void _InvalidateCache()
+    {
+        _flagCache.Cache.Clear();
     }
 
     // A failed insert whose (Name, ParentId) now exists in the DB lost a race with a concurrent create.

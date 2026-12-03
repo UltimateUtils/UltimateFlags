@@ -74,3 +74,49 @@ Examples:
     | MyBuilding.Floor26.Room2602.Table2602b | FALSE |
     | MyBuilding.Floor26.Room2602.Table2602c | FALSE |
     | MyBuilding.Floor26.Room2602.Table2602d | FALSE |
+
+@BeforeScenarioResetBasicFlags
+Scenario Outline: 3. IsOn cache is refreshed by Disable without clearing it by hand
+
+    Given cache has been cleared
+    And IsOn cache by key, '<Key>', has returned TRUE
+    When I disable a flag '<Id>'
+    And I call IsOn cache by key, '<Key>'
+    Then the response is FALSE
+
+Examples:
+    | Key                                    | Id                                   |
+    | MyBuilding.Floor24                     | 01A1A969-721E-713C-B658-1782772551C2 |
+    | MyBuilding.Floor24.Room2401.Table2401a | 01A1A969-721E-713C-B658-1782772551C2 |
+    | MyBuilding.Floor24.Room2401.Table2401a | 01A1A96A-109B-7B54-976C-324E4484F7A1 |
+
+@BeforeScenarioResetBasicFlags
+Scenario Outline: 4. IsOn cache is refreshed by Enable without clearing it by hand
+
+    Given I have turned off the following flags
+        | Id   |
+        | <Id> |
+    And cache has been cleared
+    And IsOn cache by key, '<Key>', has returned FALSE
+    When I enable a flag '<Id>'
+    And I call IsOn cache by key, '<Key>'
+    Then the response is TRUE
+
+Examples:
+    | Key                                    | Id                                   |
+    | MyBuilding.Floor24                     | 01A1A969-721E-713C-B658-1782772551C2 |
+    | MyBuilding.Floor24.Room2401.Table2401a | 01A1A969-721E-713C-B658-1782772551C2 |
+
+@BeforeScenarioResetBasicFlags
+Scenario Outline: 5. IsOn cache is refreshed by Delete without clearing it by hand
+
+    Given cache has been cleared
+    And IsOn cache by key, '<Key>', has returned TRUE
+    When I delete a flag with the Id, <Id>
+    And I call IsOn cache by key, '<Key>'
+    Then the response is FALSE
+
+Examples:
+    | Key                                    | Id                                   |
+    | MyBuilding.Floor24.Room2401            | 01A1A969-B33C-791C-8E3B-F770A0227ADA |
+    | MyBuilding.Floor24.Room2401.Table2401a | 01A1A969-B33C-791C-8E3B-F770A0227ADA |

@@ -109,3 +109,36 @@ Examples:
     | Id                                   | ConcurrencyToken                     | DeletedIdsString                                                                                                                                                                                                                                                   |
     | 01A1A96C-2145-7840-88C7-A03F45928635 | ABCDEF12-3456-7890-ABCD-EF1234567890 | 01A1A96C-2145-7840-88C7-A03F45928635                                                                                                                                                                                                                               |
     | 01A1A96C-0709-7A4E-831F-FB154377E39D | ABCDEF12-3456-7890-ABCD-EF1234567890 | 01A1A96C-0709-7A4E-831F-FB154377E39D,01A1A96C-2145-7840-88C7-A03F45928635,01A1A96C-86DD-74B3-BF66-7641B575DA9B,01A1A96C-B820-7EB4-BE78-ECA52CAA1ED9,01A1A96C-F21A-7D7F-B77B-79BB617C30ED,01A1A96D-000F-7AAA-9517-0E9A9C6528E7,01A1A96D-3A5D-7188-B085-19561F94D850 |
+
+@BeforeScenarioResetBasicFlags
+Scenario Outline: 8. Update Flag - Concurrency Token is stale after Disable
+
+    Given I have retrieved a flag, <Id>
+    When I disable a flag '<Id>'
+    And I update the retrieved flag with the following properties
+        | IsOn   | Description   | ConcurrencyToken   |
+        | <IsOn> | <Description> | <ConcurrencyToken> |
+    Then ConcurrencyConflict exception is thrown
+
+Examples:
+    | Id                                   | IsOn  | Description                 | ConcurrencyToken                     |
+    | 01A1A96A-C1CA-72B2-8BE0-3E8B96A5BC90 | true  | any randome string 123613   | 7A8C9CDA-E5C3-4B89-B708-FFACBD29A3BD |
+    | 01A1A96C-2145-7840-88C7-A03F45928635 | true  | ~~ yet another random words | 77E5F5EC-43AB-4EA8-8808-449FA24B57B1 |
+
+@BeforeScenarioResetBasicFlags
+Scenario Outline: 9. Update Flag - Concurrency Token is kept when Enable changes nothing
+
+    Given I have retrieved a flag, <Id>
+    When I enable a flag '<Id>'
+    And I update the retrieved flag with the following properties
+        | IsOn   | Description   | ConcurrencyToken   |
+        | <IsOn> | <Description> | <ConcurrencyToken> |
+    Then no exception is thrown
+    And flag data with the Id, <Id>, is updated properly
+        | IsOn   | Description   |
+        | <IsOn> | <Description> |
+
+Examples:
+    | Id                                   | IsOn  | Description                 | ConcurrencyToken                     |
+    | 01A1A96A-C1CA-72B2-8BE0-3E8B96A5BC90 | false | any randome string %^!*$#~  | 7A8C9CDA-E5C3-4B89-B708-FFACBD29A3BD |
+    | 01A1A96C-2145-7840-88C7-A03F45928635 | false | yet another random words ~~ | 77E5F5EC-43AB-4EA8-8808-449FA24B57B1 |

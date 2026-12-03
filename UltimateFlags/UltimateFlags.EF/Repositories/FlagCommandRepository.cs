@@ -126,86 +126,32 @@ public class FlagCommandRepository : IFlagCommandRepository
 
     public int Enable(Guid id)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Id == id)
-                .ExecuteUpdate(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                true));
+        return _SetIsOn(_flagDbContext.Flags.Where(f => f.Id == id), true);
     }
 
     public int Enable(string key)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Key == key)
-                .ExecuteUpdate(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                true));
+        return _SetIsOn(_flagDbContext.Flags.Where(f => f.Key == key), true);
     }
 
     public int Enable(string name, Guid? parentId)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Name == name && f.ParentId == parentId)
-                .ExecuteUpdate(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                true));
+        return _SetIsOn(_flagDbContext.Flags.Where(f => f.Name == name && f.ParentId == parentId), true);
     }
 
     public int Disable(Guid id)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Id == id)
-                .ExecuteUpdate(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                false));
+        return _SetIsOn(_flagDbContext.Flags.Where(f => f.Id == id), false);
     }
 
     public int Disable(string key)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Key == key)
-                .ExecuteUpdate(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                false));
+        return _SetIsOn(_flagDbContext.Flags.Where(f => f.Key == key), false);
     }
 
     public int Disable(string name, Guid? parentId)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Name == name && f.ParentId == parentId)
-                .ExecuteUpdate(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                false));
+        return _SetIsOn(_flagDbContext.Flags.Where(f => f.Name == name && f.ParentId == parentId), false);
     }
 
     public int SaveChanges()
@@ -262,32 +208,12 @@ public class FlagCommandRepository : IFlagCommandRepository
 
     public Task<int> EnableAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Id == id)
-                .ExecuteUpdateAsync(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                true),
-                    cancellationToken);
+        return _SetIsOnAsync(_flagDbContext.Flags.Where(f => f.Id == id), true, cancellationToken);
     }
 
     public Task<int> EnableAsync(string key, CancellationToken cancellationToken = default)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Key == key)
-                .ExecuteUpdateAsync(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                true),
-                    cancellationToken);
+        return _SetIsOnAsync(_flagDbContext.Flags.Where(f => f.Key == key), true, cancellationToken);
     }
 
     public Task<int> EnableAsync(
@@ -295,47 +221,17 @@ public class FlagCommandRepository : IFlagCommandRepository
         Guid? parentId,
         CancellationToken cancellationToken = default)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Name == name && f.ParentId == parentId)
-                .ExecuteUpdateAsync(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                true),
-                    cancellationToken);
+        return _SetIsOnAsync(_flagDbContext.Flags.Where(f => f.Name == name && f.ParentId == parentId), true, cancellationToken);
     }
 
     public Task<int> DisableAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Id == id)
-                .ExecuteUpdateAsync(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                false),
-                    cancellationToken);
+        return _SetIsOnAsync(_flagDbContext.Flags.Where(f => f.Id == id), false, cancellationToken);
     }
 
     public Task<int> DisableAsync(string key, CancellationToken cancellationToken = default)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Key == key)
-                .ExecuteUpdateAsync(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                false),
-                    cancellationToken);
+        return _SetIsOnAsync(_flagDbContext.Flags.Where(f => f.Key == key), false, cancellationToken);
     }
 
     public Task<int> DisableAsync(
@@ -343,21 +239,44 @@ public class FlagCommandRepository : IFlagCommandRepository
         Guid? parentId,
         CancellationToken cancellationToken = default)
     {
-        return
-            _flagDbContext
-                .Flags
-                .Where(f => f.Name == name && f.ParentId == parentId)
-                .ExecuteUpdateAsync(
-                    setters =>
-                        setters
-                            .SetProperty(
-                                f => f.IsOn,
-                                false),
-                    cancellationToken);
+        return _SetIsOnAsync(_flagDbContext.Flags.Where(f => f.Name == name && f.ParentId == parentId), false, cancellationToken);
     }
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return _flagDbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    // Bumps ConcurrencyToken and UpdatedAt only when IsOn actually changes (same rule as FlagHelper.Enabled/Disabled).
+    // SET expressions are evaluated against the row's pre-update values, so f.IsOn below is the old value.
+    private static int _SetIsOn(IQueryable<Flag> flags, bool isOn)
+    {
+        Guid concurrencyToken = Guid.NewGuid();
+        DateTime utcNow = DateTime.UtcNow;
+
+        return
+            flags
+                .ExecuteUpdate(
+                    setters =>
+                        setters
+                            .SetProperty(f => f.ConcurrencyToken, f => f.IsOn == isOn ? f.ConcurrencyToken : concurrencyToken)
+                            .SetProperty(f => f.UpdatedAt, f => f.IsOn == isOn ? f.UpdatedAt : utcNow)
+                            .SetProperty(f => f.IsOn, isOn));
+    }
+
+    private static Task<int> _SetIsOnAsync(IQueryable<Flag> flags, bool isOn, CancellationToken cancellationToken)
+    {
+        Guid concurrencyToken = Guid.NewGuid();
+        DateTime utcNow = DateTime.UtcNow;
+
+        return
+            flags
+                .ExecuteUpdateAsync(
+                    setters =>
+                        setters
+                            .SetProperty(f => f.ConcurrencyToken, f => f.IsOn == isOn ? f.ConcurrencyToken : concurrencyToken)
+                            .SetProperty(f => f.UpdatedAt, f => f.IsOn == isOn ? f.UpdatedAt : utcNow)
+                            .SetProperty(f => f.IsOn, isOn),
+                    cancellationToken);
     }
 }

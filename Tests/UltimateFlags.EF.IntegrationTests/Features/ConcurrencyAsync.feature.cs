@@ -105,7 +105,7 @@ namespace UltimateFlags.EF.IntegrationTests.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ConcurrencyAsync.feature.ndjson", 27);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ConcurrencyAsync.feature.ndjson", 31);
         }
         
         [global::NUnit.Framework.TestAttribute()]
@@ -143,25 +143,25 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-                global::Reqnroll.Table table7 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table9 = new global::Reqnroll.Table(new string[] {
                             "IsOn",
                             "Description",
                             "ConcurrencyToken"});
-                table7.AddRow(new string[] {
+                table9.AddRow(new string[] {
                             string.Format("{0}", isOn),
                             string.Format("{0}", description),
                             string.Format("{0}", concurrencyToken)});
 #line 6
-    await testRunner.WhenAsync(string.Format("I update async a flag with the Id, {0}, as follows", id), ((string)(null)), table7, "When ");
+    await testRunner.WhenAsync(string.Format("I update async a flag with the Id, {0}, as follows", id), ((string)(null)), table9, "When ");
 #line hidden
-                global::Reqnroll.Table table8 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table10 = new global::Reqnroll.Table(new string[] {
                             "IsOn",
                             "Description"});
-                table8.AddRow(new string[] {
+                table10.AddRow(new string[] {
                             string.Format("{0}", isOn),
                             string.Format("{0}", description)});
 #line 9
-    await testRunner.ThenAsync(string.Format("flag data with the Id, {0}, is updated properly", id), ((string)(null)), table8, "Then ");
+    await testRunner.ThenAsync(string.Format("flag data with the Id, {0}, is updated properly", id), ((string)(null)), table10, "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
@@ -205,28 +205,28 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 23
     await testRunner.GivenAsync(string.Format("I have retrieved a flag, {0}", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-                global::Reqnroll.Table table9 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table11 = new global::Reqnroll.Table(new string[] {
                             "IsOn",
                             "Description",
                             "ConcurrencyToken"});
-                table9.AddRow(new string[] {
+                table11.AddRow(new string[] {
                             string.Format("{0}", isOn),
                             string.Format("{0}", description),
                             string.Format("{0}", concurrencyToken)});
 #line 24
-    await testRunner.WhenAsync("I update async the retrieved flag with the following properties", ((string)(null)), table9, "When ");
+    await testRunner.WhenAsync("I update async the retrieved flag with the following properties", ((string)(null)), table11, "When ");
 #line hidden
 #line 27
     await testRunner.ThenAsync("no exception is thrown", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-                global::Reqnroll.Table table10 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table12 = new global::Reqnroll.Table(new string[] {
                             "IsOn",
                             "Description"});
-                table10.AddRow(new string[] {
+                table12.AddRow(new string[] {
                             string.Format("{0}", isOn),
                             string.Format("{0}", description)});
 #line 28
-    await testRunner.AndAsync(string.Format("flag data with the Id, {0}, is updated properly", id), ((string)(null)), table10, "And ");
+    await testRunner.AndAsync(string.Format("flag data with the Id, {0}, is updated properly", id), ((string)(null)), table12, "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
@@ -270,16 +270,16 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line 42
     await testRunner.GivenAsync(string.Format("I have retrieved a flag, {0}", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-                global::Reqnroll.Table table11 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table13 = new global::Reqnroll.Table(new string[] {
                             "IsOn",
                             "Description",
                             "ConcurrencyToken"});
-                table11.AddRow(new string[] {
+                table13.AddRow(new string[] {
                             string.Format("{0}", isOn),
                             string.Format("{0}", description),
                             string.Format("{0}", concurrencyToken)});
 #line 43
-    await testRunner.WhenAsync("I update async the retrieved flag with the following properties", ((string)(null)), table11, "When ");
+    await testRunner.WhenAsync("I update async the retrieved flag with the following properties", ((string)(null)), table13, "When ");
 #line hidden
 #line 46
     await testRunner.ThenAsync("ConcurrencyConflict exception is thrown", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
@@ -487,6 +487,129 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
 #line 106
     await testRunner.AndAsync(string.Format("the flags, \'{0}\', left soft-deleted", deletedIdsString), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("8. Update Flag - Concurrency Token is stale after Disable")]
+        [global::NUnit.Framework.CategoryAttribute("BeforeScenarioResetBasicFlags")]
+        [global::NUnit.Framework.TestCaseAttribute("01A1A96A-C1CA-72B2-8BE0-3E8B96A5BC90", "true", "any randome string 123613", "7A8C9CDA-E5C3-4B89-B708-FFACBD29A3BD", "25", null)]
+        [global::NUnit.Framework.TestCaseAttribute("01A1A96C-2145-7840-88C7-A03F45928635", "true", "~~ yet another random words", "77E5F5EC-43AB-4EA8-8808-449FA24B57B1", "26", null)]
+        public async global::System.Threading.Tasks.Task _8_UpdateFlag_ConcurrencyTokenIsStaleAfterDisable(string id, string isOn, string description, string concurrencyToken, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "BeforeScenarioResetBasicFlags"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("Id", id);
+            argumentsOfScenario.Add("IsOn", isOn);
+            argumentsOfScenario.Add("Description", description);
+            argumentsOfScenario.Add("ConcurrencyToken", concurrencyToken);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("8. Update Flag - Concurrency Token is stale after Disable", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 114
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 116
+    await testRunner.GivenAsync(string.Format("I have retrieved a flag, {0}", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 117
+    await testRunner.WhenAsync(string.Format("I disable async a flag \'{0}\'", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+                global::Reqnroll.Table table14 = new global::Reqnroll.Table(new string[] {
+                            "IsOn",
+                            "Description",
+                            "ConcurrencyToken"});
+                table14.AddRow(new string[] {
+                            string.Format("{0}", isOn),
+                            string.Format("{0}", description),
+                            string.Format("{0}", concurrencyToken)});
+#line 118
+    await testRunner.AndAsync("I update async the retrieved flag with the following properties", ((string)(null)), table14, "And ");
+#line hidden
+#line 121
+    await testRunner.ThenAsync("ConcurrencyConflict exception is thrown", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("9. Update Flag - Concurrency Token is kept when Enable changes nothing")]
+        [global::NUnit.Framework.CategoryAttribute("BeforeScenarioResetBasicFlags")]
+        [global::NUnit.Framework.TestCaseAttribute("01A1A96A-C1CA-72B2-8BE0-3E8B96A5BC90", "false", "any randome string %^!*$#~", "7A8C9CDA-E5C3-4B89-B708-FFACBD29A3BD", "27", null)]
+        [global::NUnit.Framework.TestCaseAttribute("01A1A96C-2145-7840-88C7-A03F45928635", "false", "yet another random words ~~", "77E5F5EC-43AB-4EA8-8808-449FA24B57B1", "28", null)]
+        public async global::System.Threading.Tasks.Task _9_UpdateFlag_ConcurrencyTokenIsKeptWhenEnableChangesNothing(string id, string isOn, string description, string concurrencyToken, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "BeforeScenarioResetBasicFlags"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("Id", id);
+            argumentsOfScenario.Add("IsOn", isOn);
+            argumentsOfScenario.Add("Description", description);
+            argumentsOfScenario.Add("ConcurrencyToken", concurrencyToken);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("9. Update Flag - Concurrency Token is kept when Enable changes nothing", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 129
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 131
+    await testRunner.GivenAsync(string.Format("I have retrieved a flag, {0}", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 132
+    await testRunner.WhenAsync(string.Format("I enable async a flag \'{0}\'", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+                global::Reqnroll.Table table15 = new global::Reqnroll.Table(new string[] {
+                            "IsOn",
+                            "Description",
+                            "ConcurrencyToken"});
+                table15.AddRow(new string[] {
+                            string.Format("{0}", isOn),
+                            string.Format("{0}", description),
+                            string.Format("{0}", concurrencyToken)});
+#line 133
+    await testRunner.AndAsync("I update async the retrieved flag with the following properties", ((string)(null)), table15, "And ");
+#line hidden
+#line 136
+    await testRunner.ThenAsync("no exception is thrown", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+                global::Reqnroll.Table table16 = new global::Reqnroll.Table(new string[] {
+                            "IsOn",
+                            "Description"});
+                table16.AddRow(new string[] {
+                            string.Format("{0}", isOn),
+                            string.Format("{0}", description)});
+#line 137
+    await testRunner.AndAsync(string.Format("flag data with the Id, {0}, is updated properly", id), ((string)(null)), table16, "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

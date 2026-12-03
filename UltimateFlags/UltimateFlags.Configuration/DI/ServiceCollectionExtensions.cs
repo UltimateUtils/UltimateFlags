@@ -76,7 +76,10 @@ public static class ServiceCollectionExtensions
     {
         IConfigurationSection configurationSection = configuration.GetSection(UltimateFlagConfiguration.SectionName);
 
-        return services.Configure<UltimateFlagConfiguration>(configurationSection);
+        services.Configure<UltimateFlagConfiguration>(configurationSection);
+        services.AddSingleton<FlagsComplexProvider>();
+
+        return services;
     }
 
     private static IServiceCollection _AddFlagsComplex(this IServiceCollection services, IConfiguration configuration)

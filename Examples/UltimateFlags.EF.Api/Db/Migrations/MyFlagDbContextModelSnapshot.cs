@@ -61,6 +61,9 @@ namespace UltimateFlags.EF.Api.Db.Migrations
 
                     b.HasIndex("IsOn");
 
+                    b.HasIndex("Key")
+                        .IsUnique();
+
                     b.HasIndex("Name");
 
                     b.HasIndex("UpdatedAt");

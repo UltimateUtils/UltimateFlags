@@ -285,8 +285,18 @@ internal class FlagManager : IFlagManager
                 Area = $"{nameof(FlagManager)}.{nameof(SaveChanges)}()",
             };
         }
-        catch (Exception e)
+        catch (DbUpdateException e)
         {
+            if (_GetAddedFlags(e).Any(flag => _flagQueryRepository.Exists(flag.Name, flag.ParentId, deleted: null)))
+            {
+                _logger.LogWarning(e, "{ErrorMessage}", e.Message);
+
+                throw new FlagDuplicateFound
+                {
+                    Area = $"{nameof(FlagManager)}.{nameof(SaveChanges)}()",
+                };
+            }
+
             _logger.LogError(e, "{ErrorMessage}", e.Message);
             return 0;
         }
@@ -583,11 +593,35 @@ internal class FlagManager : IFlagManager
                 Area = $"{nameof(FlagManager)}.{nameof(SaveChangesAsync)}()",
             };
         }
-        catch (Exception e)
+        catch (DbUpdateException e)
         {
+            foreach (Flag flag in _GetAddedFlags(e))
+            {
+                if (await _flagQueryRepository.ExistsAsync(flag.Name, flag.ParentId, deleted: null, cancellationToken))
+                {
+                    _logger.LogWarning(e, "{ErrorMessage}", e.Message);
+
+                    throw new FlagDuplicateFound
+                    {
+                        Area = $"{nameof(FlagManager)}.{nameof(SaveChangesAsync)}()",
+                    };
+                }
+            }
+
             _logger.LogError(e, "{ErrorMessage}", e.Message);
             return 0;
         }
+    }
+
+    // A failed insert whose (Name, ParentId) now exists in the DB lost a race with a concurrent create.
+    // Checked by re-querying rather than parsing provider-specific error codes.
+    private static IEnumerable<Flag> _GetAddedFlags(DbUpdateException e)
+    {
+        return
+            e.Entries
+                .Where(entry => entry.State == EntityState.Added)
+                .Select(entry => entry.Entity)
+                .OfType<Flag>();
     }
 
     private IEnumerable<Flag> _Delete(Guid id, Guid? concurrencyToken)

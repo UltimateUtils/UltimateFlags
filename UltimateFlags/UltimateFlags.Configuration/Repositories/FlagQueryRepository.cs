@@ -1,6 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using UltimateFlags.Abstraction.Config;
 using UltimateFlags.Abstraction.Entities;
 using UltimateFlags.Configuration.Config;
 using UltimatePagination;
@@ -17,10 +15,11 @@ public class FlagQueryRepository : IFlagQueryRepository
 
     public FlagQueryRepository(
         ILogger<FlagQueryRepository> logger,
-        IOptionsSnapshot<UltimateFlagConfiguration> optionsSnapshot)
+        FlagsComplexProvider flagsComplexProvider)
     {
         _logger = logger;
-        _flagsComplex = optionsSnapshot.Value.Flags.GetFlagsComplex();
+        // Taken once per scope so a reload never changes the flags in the middle of a request.
+        _flagsComplex = flagsComplexProvider.Current;
     }
 
     public Flag? Read(Guid id, bool? deleted = false, bool includeParent = false)

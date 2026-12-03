@@ -27,12 +27,12 @@ internal class FlagCacheService : IFlagCacheService
         return flagManager.IsOn(key);
     }
 
-    public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
+    public async Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
     {
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        return flagManager.IsOnAsync(key, cancellationToken);
+        return await flagManager.IsOnAsync(key, cancellationToken);
     }
 
     public void Evict(string key)

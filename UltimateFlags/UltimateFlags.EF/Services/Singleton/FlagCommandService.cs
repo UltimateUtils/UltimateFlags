@@ -297,23 +297,23 @@ internal class FlagCommandService : IFlagCommandService
                 : throw new FlagRestorationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Restore)}(id)", };
     }
 
-    public Task EnableAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task EnableAsync(Guid id, CancellationToken cancellationToken = default)
     {
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        return flagManager.EnableAsync(id, cancellationToken);
+        await flagManager.EnableAsync(id, cancellationToken);
     }
 
-    public Task EnableAsync(string key, CancellationToken cancellationToken = default)
+    public async Task EnableAsync(string key, CancellationToken cancellationToken = default)
     {
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        return flagManager.EnableAsync(key, cancellationToken);
+        await flagManager.EnableAsync(key, cancellationToken);
     }
 
-    public Task EnableAsync(
+    public async Task EnableAsync(
         string name,
         Guid? parentId,
         CancellationToken cancellationToken = default)
@@ -321,26 +321,26 @@ internal class FlagCommandService : IFlagCommandService
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        return flagManager.EnableAsync(name, parentId, cancellationToken);
+        await flagManager.EnableAsync(name, parentId, cancellationToken);
     }
 
-    public Task DisableAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DisableAsync(Guid id, CancellationToken cancellationToken = default)
     {
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        return flagManager.DisableAsync(id, cancellationToken);
+        await flagManager.DisableAsync(id, cancellationToken);
     }
 
-    public Task DisableAsync(string key, CancellationToken cancellationToken = default)
+    public async Task DisableAsync(string key, CancellationToken cancellationToken = default)
     {
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        return flagManager.DisableAsync(key, cancellationToken);
+        await flagManager.DisableAsync(key, cancellationToken);
     }
 
-    public Task DisableAsync(
+    public async Task DisableAsync(
         string name,
         Guid? parentId,
         CancellationToken cancellationToken = default)
@@ -348,6 +348,6 @@ internal class FlagCommandService : IFlagCommandService
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        return flagManager.DisableAsync(name, parentId, cancellationToken);
+        await flagManager.DisableAsync(name, parentId, cancellationToken);
     }
 }

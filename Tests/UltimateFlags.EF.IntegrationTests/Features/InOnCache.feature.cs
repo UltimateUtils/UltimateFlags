@@ -105,7 +105,7 @@ namespace UltimateFlags.EF.IntegrationTests.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/InOnCache.feature.ndjson", 52);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/InOnCache.feature.ndjson", 59);
         }
         
         [global::NUnit.Framework.TestAttribute()]
@@ -229,16 +229,16 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-                global::Reqnroll.Table table27 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table1 = new global::Reqnroll.Table(new string[] {
                             "Id"});
-                table27.AddRow(new string[] {
+                table1.AddRow(new string[] {
                             "01A1A968-66A6-7189-A0DD-95C844F16129"});
-                table27.AddRow(new string[] {
+                table1.AddRow(new string[] {
                             "01A1A96B-9FAF-76FB-9661-4360CEB07A73"});
-                table27.AddRow(new string[] {
+                table1.AddRow(new string[] {
                             "01A1A96C-86DD-74B3-BF66-7641B575DA9B"});
 #line 41
-    await testRunner.GivenAsync("I have turned off the following flags", ((string)(null)), table27, "Given ");
+    await testRunner.GivenAsync("I have turned off the following flags", ((string)(null)), table1, "Given ");
 #line hidden
 #line 46
     await testRunner.AndAsync("cache has been cleared", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -248,6 +248,164 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
 #line 48
     await testRunner.ThenAsync(string.Format("the response is {0}", isOn), ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("3. IsOn cache is refreshed by Disable without clearing it by hand")]
+        [global::NUnit.Framework.CategoryAttribute("BeforeScenarioResetBasicFlags")]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24", "01A1A969-721E-713C-B658-1782772551C2", "50", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401a", "01A1A969-721E-713C-B658-1782772551C2", "51", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401a", "01A1A96A-109B-7B54-976C-324E4484F7A1", "52", null)]
+        public async global::System.Threading.Tasks.Task _3_IsOnCacheIsRefreshedByDisableWithoutClearingItByHand(string key, string id, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "BeforeScenarioResetBasicFlags"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("Key", key);
+            argumentsOfScenario.Add("Id", id);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("3. IsOn cache is refreshed by Disable without clearing it by hand", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 79
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 81
+    await testRunner.GivenAsync("cache has been cleared", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 82
+    await testRunner.AndAsync(string.Format("IsOn cache by key, \'{0}\', has returned TRUE", key), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 83
+    await testRunner.WhenAsync(string.Format("I disable a flag \'{0}\'", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 84
+    await testRunner.AndAsync(string.Format("I call IsOn cache by key, \'{0}\'", key), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 85
+    await testRunner.ThenAsync("the response is FALSE", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("4. IsOn cache is refreshed by Enable without clearing it by hand")]
+        [global::NUnit.Framework.CategoryAttribute("BeforeScenarioResetBasicFlags")]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24", "01A1A969-721E-713C-B658-1782772551C2", "53", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401a", "01A1A969-721E-713C-B658-1782772551C2", "54", null)]
+        public async global::System.Threading.Tasks.Task _4_IsOnCacheIsRefreshedByEnableWithoutClearingItByHand(string key, string id, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "BeforeScenarioResetBasicFlags"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("Key", key);
+            argumentsOfScenario.Add("Id", id);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("4. IsOn cache is refreshed by Enable without clearing it by hand", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 94
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+                global::Reqnroll.Table table2 = new global::Reqnroll.Table(new string[] {
+                            "Id"});
+                table2.AddRow(new string[] {
+                            string.Format("{0}", id)});
+#line 96
+    await testRunner.GivenAsync("I have turned off the following flags", ((string)(null)), table2, "Given ");
+#line hidden
+#line 99
+    await testRunner.AndAsync("cache has been cleared", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 100
+    await testRunner.AndAsync(string.Format("IsOn cache by key, \'{0}\', has returned FALSE", key), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 101
+    await testRunner.WhenAsync(string.Format("I enable a flag \'{0}\'", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 102
+    await testRunner.AndAsync(string.Format("I call IsOn cache by key, \'{0}\'", key), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 103
+    await testRunner.ThenAsync("the response is TRUE", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::NUnit.Framework.TestAttribute()]
+        [global::NUnit.Framework.DescriptionAttribute("5. IsOn cache is refreshed by Delete without clearing it by hand")]
+        [global::NUnit.Framework.CategoryAttribute("BeforeScenarioResetBasicFlags")]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401", "01A1A969-B33C-791C-8E3B-F770A0227ADA", "55", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401a", "01A1A969-B33C-791C-8E3B-F770A0227ADA", "56", null)]
+        public async global::System.Threading.Tasks.Task _5_IsOnCacheIsRefreshedByDeleteWithoutClearingItByHand(string key, string id, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] @__tags = new string[] {
+                    "BeforeScenarioResetBasicFlags"};
+            if ((exampleTags != null))
+            {
+                @__tags = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(@__tags, exampleTags));
+            }
+            string[] tagsOfScenario = @__tags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("Key", key);
+            argumentsOfScenario.Add("Id", id);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("5. IsOn cache is refreshed by Delete without clearing it by hand", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 111
+this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 113
+    await testRunner.GivenAsync("cache has been cleared", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+#line hidden
+#line 114
+    await testRunner.AndAsync(string.Format("IsOn cache by key, \'{0}\', has returned TRUE", key), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 115
+    await testRunner.WhenAsync(string.Format("I delete a flag with the Id, {0}", id), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+#line hidden
+#line 116
+    await testRunner.AndAsync(string.Format("I call IsOn cache by key, \'{0}\'", key), ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+#line hidden
+#line 117
+    await testRunner.ThenAsync("the response is FALSE", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

@@ -76,6 +76,12 @@ public class IsOnSteps
         }
     }
 
+    [Given("IsOn cache by key, {string}, has returned {Boolean}")]
+    public void IsOnCacheByKeyHasReturned(string key, bool expected)
+    {
+        Assert.That(_flagCacheService.IsOn(key), Is.EqualTo(expected));
+    }
+
     [Given("cache has been cleared")]
     public void CacheHasBeenCleared()
     {

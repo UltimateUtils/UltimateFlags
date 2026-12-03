@@ -105,7 +105,7 @@ namespace UltimateFlags.EF.IntegrationTests.Features
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/IsOnAsync.feature.ndjson", 52);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/IsOnAsync.feature.ndjson", 55);
         }
         
         [global::NUnit.Framework.TestAttribute()]
@@ -136,6 +136,9 @@ namespace UltimateFlags.EF.IntegrationTests.Features
         [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602b", "TRUE", "22", null)]
         [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602c", "TRUE", "23", null)]
         [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602d", "TRUE", "24", null)]
+        [global::NUnit.Framework.TestCaseAttribute("NoSuchBuilding", "FALSE", "25", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.NoSuchFloor", "FALSE", "26", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401a.NoSuchChild", "FALSE", "27", null)]
         public async global::System.Threading.Tasks.Task _1_IsOn(string key, string isOn, string @__pickleIndex, string[] exampleTags)
         {
             string[] @__tags = new string[] {
@@ -175,31 +178,31 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
         [global::NUnit.Framework.TestAttribute()]
         [global::NUnit.Framework.DescriptionAttribute("2. IsOn/Off")]
         [global::NUnit.Framework.CategoryAttribute("BeforeScenarioResetBasicFlags")]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding", "TRUE", "25", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23", "FALSE", "26", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2301", "FALSE", "27", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2302", "FALSE", "28", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2303", "FALSE", "29", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2304", "FALSE", "30", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24", "TRUE", "31", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401", "TRUE", "32", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401a", "TRUE", "33", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401b", "TRUE", "34", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401c", "TRUE", "35", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2402", "TRUE", "36", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2403", "TRUE", "37", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2403.Table2403a", "TRUE", "38", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2403.Table2403b", "TRUE", "39", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2404", "TRUE", "40", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2405", "TRUE", "41", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor25", "FALSE", "42", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26", "TRUE", "43", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2601", "TRUE", "44", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602", "FALSE", "45", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602a", "FALSE", "46", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602b", "FALSE", "47", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602c", "FALSE", "48", null)]
-        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602d", "FALSE", "49", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding", "TRUE", "28", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23", "FALSE", "29", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2301", "FALSE", "30", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2302", "FALSE", "31", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2303", "FALSE", "32", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor23.Room2304", "FALSE", "33", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24", "TRUE", "34", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401", "TRUE", "35", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401a", "TRUE", "36", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401b", "TRUE", "37", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2401.Table2401c", "TRUE", "38", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2402", "TRUE", "39", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2403", "TRUE", "40", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2403.Table2403a", "TRUE", "41", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2403.Table2403b", "TRUE", "42", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2404", "TRUE", "43", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor24.Room2405", "TRUE", "44", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor25", "FALSE", "45", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26", "TRUE", "46", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2601", "TRUE", "47", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602", "FALSE", "48", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602a", "FALSE", "49", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602b", "FALSE", "50", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602c", "FALSE", "51", null)]
+        [global::NUnit.Framework.TestCaseAttribute("MyBuilding.Floor26.Room2602.Table2602d", "FALSE", "52", null)]
         public async global::System.Threading.Tasks.Task _2_IsOnOff(string key, string isOn, string @__pickleIndex, string[] exampleTags)
         {
             string[] @__tags = new string[] {
@@ -216,7 +219,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("2. IsOn/Off", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 38
+#line 41
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -226,21 +229,21 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-                global::Reqnroll.Table table28 = new global::Reqnroll.Table(new string[] {
+                global::Reqnroll.Table table2 = new global::Reqnroll.Table(new string[] {
                             "Id"});
-                table28.AddRow(new string[] {
+                table2.AddRow(new string[] {
                             "01A1A968-66A6-7189-A0DD-95C844F16129"});
-                table28.AddRow(new string[] {
+                table2.AddRow(new string[] {
                             "01A1A96B-9FAF-76FB-9661-4360CEB07A73"});
-                table28.AddRow(new string[] {
+                table2.AddRow(new string[] {
                             "01A1A96C-86DD-74B3-BF66-7641B575DA9B"});
-#line 40
-    await testRunner.GivenAsync("I have turned off the following flags", ((string)(null)), table28, "Given ");
+#line 43
+    await testRunner.GivenAsync("I have turned off the following flags", ((string)(null)), table2, "Given ");
 #line hidden
-#line 45
+#line 48
     await testRunner.WhenAsync(string.Format("I call async IsOn by key, \'{0}\'", key), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 46
+#line 49
     await testRunner.ThenAsync(string.Format("the response is {0}", isOn), ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }

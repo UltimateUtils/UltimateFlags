@@ -158,6 +158,20 @@ public static IServiceCollection AddSingletonUltimateFlags<TContext>(
     Action<DbContextOptionsBuilder>? optionsAction);
 ```
 
+`TContext` is your own context derived from `FlagDbContext`. Its constructor must take `DbContextOptions<TContext>`, not the non-generic `DbContextOptions`.
+With the non-generic parameter, EF Core throws an `InvalidOperationException` once the application also registers another DbContext.
+
+```csharp
+public class MyFlagDbContext : FlagDbContext
+{
+    public MyFlagDbContext(DbContextOptions<MyFlagDbContext> options) : base(options)
+    {
+    }
+}
+```
+
+The `FlagDbContext` used inside the library is resolved as the same instance as `MyFlagDbContext` in the scope, so it shares the change tracker and transactions with your application.
+
 Usage examples:
 
 ```csharp

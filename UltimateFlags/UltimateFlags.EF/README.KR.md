@@ -158,6 +158,20 @@ public static IServiceCollection AddSingletonUltimateFlags<TContext>(
     Action<DbContextOptionsBuilder>? optionsAction);
 ```
 
+`TContext`는 `FlagDbContext`를 상속한 사용자 컨텍스트입니다. 생성자는 비제네릭 `DbContextOptions`가 아니라 `DbContextOptions<TContext>`를 받아야 합니다.
+비제네릭 옵션을 받으면 앱이 다른 DbContext를 함께 등록했을 때 EF Core가 `InvalidOperationException`을 던집니다.
+
+```csharp
+public class MyFlagDbContext : FlagDbContext
+{
+    public MyFlagDbContext(DbContextOptions<MyFlagDbContext> options) : base(options)
+    {
+    }
+}
+```
+
+라이브러리 내부에서 쓰는 `FlagDbContext`는 같은 scope의 `MyFlagDbContext`와 동일한 인스턴스로 주입되므로, 변경 추적과 트랜잭션을 앱과 공유합니다.
+
 사용법 예시는 다음과 같습니다.
 
 ```csharp

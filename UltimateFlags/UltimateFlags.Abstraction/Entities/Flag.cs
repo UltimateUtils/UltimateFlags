@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace UltimateFlags.Abstraction.Entities;
 
-public record Flag
+public class Flag
 {
     public Guid Id { get; init; }
 

@@ -5,7 +5,7 @@ namespace UltimateFlags.EF.IntegrationTests.Db;
 
 public class MyFlagDbContext : FlagDbContext
 {
-    public MyFlagDbContext(DbContextOptions options) : base(options)
+    public MyFlagDbContext(DbContextOptions<MyFlagDbContext> options) : base(options)
     {
     }
 }

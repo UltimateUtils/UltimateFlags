@@ -24,8 +24,7 @@ public static class ServiceCollectionExtensions
         if (configurationSection.Exists())
             services.Configure<UltimateFlagConfiguration>(configurationSection);
 
-        services.AddScoped<FlagDbContext, TContext>();
-        services.AddDbContext<TContext>(optionsAction);
+        services._AddFlagDbContext<TContext>(optionsAction);
 
         // services.AddMemoryCache();
         services.AddSingleton<FlagCache>();
@@ -52,8 +51,7 @@ public static class ServiceCollectionExtensions
         if (configurationSection.Exists())
             services.Configure<UltimateFlagConfiguration>(configurationSection);
 
-        services.AddScoped<FlagDbContext, TContext>();
-        services.AddDbContext<TContext>(optionsAction);
+        services._AddFlagDbContext<TContext>(optionsAction);
 
         // services.AddMemoryCache();
         services.AddSingleton<FlagCache>();
@@ -67,5 +65,21 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFlagCommandService, Services.Singleton.FlagCommandService>();
 
         return services;
+    }
+
+    // The library's repositories depend on FlagDbContext, so it is resolved as the very TContext instance of the scope
+    // (one change tracker and one transaction shared with the app) instead of a second, separately constructed context.
+    private static void _AddFlagDbContext<TContext>(
+        this IServiceCollection services,
+        Action<DbContextOptionsBuilder>? optionsAction)
+        where TContext : FlagDbContext
+    {
+        services.AddDbContext<TContext>(optionsAction);
+
+        // AddDbContext<FlagDbContext> already registers FlagDbContext itself; aliasing it to itself would recurse.
+        if (typeof(TContext) != typeof(FlagDbContext))
+        {
+            services.AddScoped<FlagDbContext>(serviceProvider => serviceProvider.GetRequiredService<TContext>());
+        }
     }
 }

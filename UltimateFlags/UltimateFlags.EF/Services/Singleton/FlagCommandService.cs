@@ -96,7 +96,7 @@ internal class FlagCommandService : IFlagCommandService
         using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
         IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        IEnumerable<Flag> deletedEntities = flagManager.Delete(id);
+        IEnumerable<Flag> deletedEntities = flagManager.Delete(id, concurrencyToken);
 
         return
             flagManager.SaveChanges() > 0

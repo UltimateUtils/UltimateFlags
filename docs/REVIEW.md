@@ -9,7 +9,7 @@
 
 | # | 심각도 | 내용 | 재현 |
 |---|---|---|---|
-| 1 | 높음 | 빈 이름(`""`) 플래그를 만들 수 있고, 그 자식의 Key가 루트 플래그 Key와 겹쳐 계층 판정이 깨짐 | 재현됨 |
+| 1 | 높음 | ~~빈 이름(`""`) 플래그를 만들 수 있고, 그 자식의 Key가 루트 플래그 Key와 겹쳐 계층 판정이 깨짐~~ **수정됨** | 재현됨 |
 | 2 | 높음 | ~~`CacheTimeLimitInSec`를 0 이하로 설정하면 `IFlagCacheService` 생성 시 예외 발생~~ **수정됨** | 재현됨 |
 | 3 | 중간 | IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음 | 코드 분석 |
 | 4 | 중간 | Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐 | 코드 분석 |
@@ -24,6 +24,14 @@
 ---
 
 ## 1. [높음] 빈 이름 플래그 허용 → Key 충돌과 계층 판정 오류 (재현됨)
+
+> **수정됨 (2026-12-10)**
+> - 이름 규칙을 `UltimateFlags.Abstraction/Entities/FlagNameRules.cs` 한곳으로 모았습니다. 이름은 비어 있으면 안 되고 `.`과 모든 공백 문자(탭, 개행 포함)를 쓸 수 없습니다.
+> - Scoped/Singleton `FlagCommandService`의 `Create`/`CreateAsync`는 `FlagNameRules.IsValid`로 검사합니다. `null` 이름도 `ArgumentNullException` 대신 `InvalidFlagName`이 납니다.
+> - `Flag.Name`과 `FlagCreationRequest.Name`의 `[RegularExpression]`도 같은 규칙을 씁니다. 이 속성은 빈 문자열을 항상 통과시키므로 실제 방어선은 서비스 검사입니다. `Flag.Key` 패턴도 빈 값과 모든 공백 문자를 막도록 맞췄습니다.
+> - EF README(영/한)에 이름 규칙을 추가했습니다.
+> - 회귀 테스트로 `Tests/UltimateFlags.EF.IntegrationTests/Services/FlagNameValidationTests.cs`(51개)를 추가했습니다. 잘못된 이름 10가지를 Scoped/Singleton, 동기/비동기로 검사하고 DB에 아무것도 생기지 않는지 확인합니다. 정상 이름(대조군)과 `FlagNameRules.IsValid` 자체도 검사합니다.
+> - 이미 DB에 들어가 있는 빈 이름 플래그는 정리하지 않습니다. 필요하면 별도 마이그레이션으로 처리해야 합니다.
 
 **위치**
 - `UltimateFlags.EF/Services/FlagCommandService.cs:44-54`, `:166-176` (`_validateFlagName`)

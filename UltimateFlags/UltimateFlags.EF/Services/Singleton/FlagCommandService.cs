@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using UltimateFlags.Abstraction.Contracts;
@@ -48,10 +47,9 @@ internal class FlagCommandService : IFlagCommandService
 
         void _validateFlagName()
         {
-            string name = creationRequest.Name;
-            if (Regex.IsMatch(name, "[. ]"))
+            if (!FlagNameRules.IsValid(creationRequest.Name))
             {
-                throw new InvalidFlagName("Flag name may not have the following characters: dot(.), space(' ').")
+                throw new InvalidFlagName(FlagNameRules.ErrorMessage)
                 {
                     Area = $"{nameof(FlagCommandService)}.{nameof(Create)}(creationRequest)",
                 };
@@ -203,10 +201,9 @@ internal class FlagCommandService : IFlagCommandService
 
         void _validateFlagName()
         {
-            string name = creationRequest.Name;
-            if (Regex.IsMatch(name, "[. ]"))
+            if (!FlagNameRules.IsValid(creationRequest.Name))
             {
-                throw new InvalidFlagName("Flag name may not have the following characters: dot(.), space(' ').")
+                throw new InvalidFlagName(FlagNameRules.ErrorMessage)
                 {
                     Area = $"{nameof(FlagCommandService)}.{nameof(CreateAsync)}(creationRequest)",
                 };

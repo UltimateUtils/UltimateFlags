@@ -10,10 +10,10 @@ public class Flag
 
     public required bool IsOn { get; set; }
 
-    [RegularExpression("^[^ .]*$", ErrorMessage = "Flag name may not have the following characters: dot(.), space(' ').")]
+    [RegularExpression(FlagNameRules.Pattern, ErrorMessage = FlagNameRules.ErrorMessage)]
     public required string Name { get; init; }
 
-    [RegularExpression("^[^ ]*$", ErrorMessage = "Flag key may not have the following characters: space(' ').")]
+    [RegularExpression(@"^[^\s]+$", ErrorMessage = "Flag key must not be empty and may not have whitespace.")]
     public required string Key { get; init; }
 
     public string? Description { get; set; }

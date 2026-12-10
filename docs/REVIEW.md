@@ -19,7 +19,7 @@
 | 8 | 낮음 | ~~ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음)~~ **수정됨** | 코드 분석 |
 | 9 | 낮음 | ~~`GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음)~~ **수정됨** | 코드 분석 |
 | 10 | 사소 | ~~문서 주석, `Area` 문자열의 복사·붙여넣기 오류~~ **수정됨** | 코드 분석 |
-| 11 | 사소 | 예제 API에 예외 매핑이 없어 `ClientFault`도 500으로 응답 | 코드 분석 |
+| 11 | 사소 | ~~예제 API에 예외 매핑이 없어 `ClientFault`도 500으로 응답~~ **수정됨** | 코드 분석 |
 
 ---
 
@@ -232,6 +232,25 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 - `FlagDbContext.cs:69-101`: 호출되지 않는 `_UpdateConcurrencyTokens`(todo 포함)와 주석 처리된 코드, 쓰이지 않는 `ConcurrencyToken` 상수, 쓰이지 않는 제네릭 파라미터 `TContext`가 남아 있습니다.
 
 ## 11. [사소] 예제 API에 예외 → HTTP 상태 매핑 없음
+
+> **수정됨 (2026-12-10)**
+> - 두 예제(`Examples/UltimateFlags.EF.Api`, `Examples/UltimateFlags.Configuration.Api`)에 `Utils/UltimateFlagsExceptionHandler.cs`(`IExceptionHandler`)를 추가했습니다. `HostingExtensions`에서 `AddProblemDetails()`, `AddExceptionHandler<...>()`, `UseExceptionHandler()`로 등록합니다.
+> - 라이브러리 예외를 상태 코드와 ProblemDetails로 바꿉니다. `title`에는 예외의 Reason을 넣습니다.
+>
+>   | 예외 | 상태 |
+>   |---|---|
+>   | `FlagNotFound` | 404 |
+>   | `FlagDuplicateFound`, `ConcurrencyConflict`, `FlagDeleted`, `FlagNotDeleted` | 409 |
+>   | `NotSupported` (Configuration 백엔드의 쓰기) | 405 |
+>   | 그 밖의 `ClientFault` (`FlagParentNotFound`, `InvalidFlagName`, `InvalidPaginationInfo`, `InvalidTimeRange`) | 400 |
+>   | `ServerFault` | 500 |
+>
+> - `ClientFault`는 메시지를 `detail`에 넣고 Information으로 로그를 남깁니다. 메시지 없이 생성된 예외에는 .NET 기본 문구가 들어가므로 `detail`을 비웁니다.
+> - `ServerFault`는 메시지와 InnerException에 DB 정보가 있을 수 있어서 응답에는 넣지 않고 Error 로그에만 남깁니다. 라이브러리 밖의 예외는 기본 처리에 맡깁니다.
+> - 두 예제를 실제로 띄워 확인했습니다. EF 예제는 복사한 DB를 썼습니다.
+>   - 수정 후: 페이지 정보 오류 400, 없는 플래그 404, 중복 생성 409, 없는 부모 400, Configuration의 쓰기 405가 ProblemDetails로 왔습니다.
+>   - 수정 전 Configuration 예제는 같은 요청에 본문 없는 500을 돌려줬습니다.
+>   - 예제에는 테스트 프로젝트가 없어서 자동 테스트는 추가하지 않았습니다.
 
 **위치**
 - `Examples/*/Utils/HostingExtensions.cs`

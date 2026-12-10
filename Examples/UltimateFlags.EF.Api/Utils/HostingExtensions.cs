@@ -25,6 +25,10 @@ internal static class HostingExtensions
 
         builder.Services.AddControllers();
 
+        // The library's exceptions become ProblemDetails responses with 4xx/500 status codes.
+        builder.Services.AddProblemDetails();
+        builder.Services.AddExceptionHandler<UltimateFlagsExceptionHandler>();
+
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
@@ -35,6 +39,8 @@ internal static class HostingExtensions
     internal static WebApplication ConfigurePipeline(this WebApplication app)
     {
         // Configure the HTTP request pipeline.
+        app.UseExceptionHandler();
+
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();

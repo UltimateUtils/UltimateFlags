@@ -18,7 +18,7 @@
 | 7 | 낮음 | 중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐 | 코드 분석 |
 | 8 | 낮음 | ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음) | 코드 분석 |
 | 9 | 낮음 | `GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음) | 코드 분석 |
-| 10 | 사소 | 문서 주석, `Area` 문자열의 복사·붙여넣기 오류 | 코드 분석 |
+| 10 | 사소 | ~~문서 주석, `Area` 문자열의 복사·붙여넣기 오류~~ **수정됨** | 코드 분석 |
 | 11 | 사소 | 예제 API에 예외 매핑이 없어 `ClientFault`도 500으로 응답 | 코드 분석 |
 
 ---
@@ -147,6 +147,8 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 `List`/`ListAsync`는 `pageNumber > 0 && pageSize > 0`을 검사해 `InvalidPaginationInfo`를 던지는데, `GetAllDeleted`는 검사하지 않습니다. 두 메서드 모두 `pageSize` 상한도 없습니다.
 
 ## 10. [사소] 문서 주석과 `Area` 문자열 오류
+
+> **수정됨 (2026-12-10)**: 아래 항목을 모두 고쳤습니다. 추가로 `GetRequired(name, parentId)`/`GetRequired(key)`의 예외 설명("ID does not exist")과 `isOn` 파라미터 설명도 바로잡았습니다. `FlagDbContext`의 private 죽은 코드와, 그 코드를 호출하지 않는 `SaveChanges`/`SaveChangesAsync` 오버라이드는 삭제했습니다. 다만 `protected const ConcurrencyToken`과 제네릭 파라미터 `TContext`는 공개 API라서, 파생 클래스 호환성을 위해 남겨 두었습니다.
 
 - `IFlagCommandService.cs:22`, `:138`: "Only name may be updated."라고 되어 있지만 실제로 바꿀 수 있는 것은 `IsOn`과 `Description`이고, Name은 바꿀 수 없습니다.
 - `IFlagQueryService.cs:73-78`, `:164-169`: `List`에 없는 ParentId 파라미터를 설명합니다. `Area` 문자열에도 존재하지 않는 `rootId`가 있습니다.

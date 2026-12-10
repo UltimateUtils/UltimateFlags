@@ -114,7 +114,7 @@ internal class FlagQueryService : IFlagQueryService
         {
             throw new InvalidPaginationInfo
             {
-                Area = $"{nameof(FlagQueryService)}.{nameof(List)}(rootId, searchString, isOn, pageNumber, pageSize)",
+                Area = $"{nameof(FlagQueryService)}.{nameof(List)}(searchString, isOn, pageNumber, pageSize)",
             };
         }
 
@@ -231,7 +231,7 @@ internal class FlagQueryService : IFlagQueryService
         {
             throw new InvalidPaginationInfo
             {
-                Area = $"{nameof(FlagQueryService)}.{nameof(ListAsync)}(rootId, searchString, isOn, pageNumber, pageSize)",
+                Area = $"{nameof(FlagQueryService)}.{nameof(ListAsync)}(searchString, isOn, pageNumber, pageSize)",
             };
         }
 

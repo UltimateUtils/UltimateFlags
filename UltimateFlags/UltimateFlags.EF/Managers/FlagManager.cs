@@ -754,11 +754,19 @@ internal class FlagManager : IFlagManager
     private IEnumerable<Flag> _Purge(Guid id, Guid? concurrencyToken)
     {
         Flag rootToDelete =
-            _flagQueryRepository.Read(id, deleted: true)
-            ?? throw new FlagNotDeleted
+            _flagQueryRepository.Read(id, deleted: null)
+            ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_Purge)}(id, concurrencyToken)",
             };
+
+        if (!rootToDelete.DeletedAt.HasValue)
+        {
+            throw new FlagNotDeleted
+            {
+                Area = $"{nameof(FlagManager)}.{nameof(_Purge)}(id, concurrencyToken)",
+            };
+        }
 
         Flag purgedRoot = _flagCommandRepository.Purge(rootToDelete, concurrencyToken);
 
@@ -787,11 +795,19 @@ internal class FlagManager : IFlagManager
     private async Task<IEnumerable<Flag>> _PurgeAsync(Guid id, Guid? concurrencyToken, CancellationToken cancellationToken = default)
     {
         Flag rootToDelete =
-            await _flagQueryRepository.ReadAsync(id, deleted: true, cancellationToken: cancellationToken)
-            ?? throw new FlagNotDeleted
+            await _flagQueryRepository.ReadAsync(id, deleted: null, cancellationToken: cancellationToken)
+            ?? throw new FlagNotFound
             {
                 Area = $"{nameof(FlagManager)}.{nameof(_PurgeAsync)}(id, concurrencyToken)",
             };
+
+        if (!rootToDelete.DeletedAt.HasValue)
+        {
+            throw new FlagNotDeleted
+            {
+                Area = $"{nameof(FlagManager)}.{nameof(_PurgeAsync)}(id, concurrencyToken)",
+            };
+        }
 
         Flag purgedRoot = _flagCommandRepository.Purge(rootToDelete, concurrencyToken);
 

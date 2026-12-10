@@ -14,7 +14,7 @@
 | 3 | 중간 | IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음 | 코드 분석 |
 | 4 | 중간 | Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐 | 코드 분석 |
 | 5 | 중간 | Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음) | 코드 분석 |
-| 6 | 낮음 | 존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생 | 재현됨 |
+| 6 | 낮음 | ~~존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생~~ **수정됨** | 재현됨 |
 | 7 | 낮음 | ~~중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐~~ **수정됨** | 코드 분석 |
 | 8 | 낮음 | ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음) | 코드 분석 |
 | 9 | 낮음 | `GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음) | 코드 분석 |
@@ -104,6 +104,8 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 빌드할 때 `flag.Key == parent.Key + "." + flag.Name`(루트는 `Name`)을 검증하고, 어느 플래그가 왜 잘못됐는지 알려주는 메시지를 던집니다. 아예 Key를 설정에서 받지 않고 계산하는 방법도 있습니다.
 
 ## 6. [낮음] 존재하지 않는 ID로 Purge하면 `FlagNotDeleted` (재현됨)
+
+> **수정됨 (2026-12-10)**: `_Purge`/`_PurgeAsync`가 이제 삭제 여부와 상관없이(`deleted: null`) 조회합니다. 플래그가 없으면 `FlagNotFound`, 소프트 삭제되지 않았으면 `FlagNotDeleted`를 던집니다(`Area` 오기는 10번에서 이미 수정). 회귀 테스트로 `Tests/UltimateFlags.EF.IntegrationTests/Features/PurgeErrors.feature`(없는 ID / 삭제되지 않은 플래그 × 동기/비동기, 4개)를 추가했습니다.
 
 **위치**
 - `UltimateFlags.EF/Managers/FlagManager.cs:754-761`, `:787-794`

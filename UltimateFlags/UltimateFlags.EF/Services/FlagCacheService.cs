@@ -18,7 +18,8 @@ internal class FlagCacheService : IFlagCacheService
 
     private readonly FlagCache _flagCache;
 
-    private readonly MemoryCacheEntryOptions _flagCacheEntryOptions;
+    // null when CacheTimeLimitInSec is 0: the cache is off and every call reads the flags.
+    private readonly MemoryCacheEntryOptions? _flagCacheEntryOptions;
 
     public FlagCacheService(
         ILogger<FlagCacheService> logger,
@@ -32,16 +33,20 @@ internal class FlagCacheService : IFlagCacheService
         _flagCache = flagCache;
 
         _flagCacheEntryOptions =
-            new MemoryCacheEntryOptions
-            {
-                Size = 1,
-                // SlidingExpiration = TimeSpan.FromSeconds(3),
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(_ultimateFlagConfiguration.CacheTimeLimitInSec),
-            };
+            _ultimateFlagConfiguration.CacheTimeLimitInSec > 0
+                ? new MemoryCacheEntryOptions
+                {
+                    Size = 1,
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(_ultimateFlagConfiguration.CacheTimeLimitInSec),
+                }
+                : null;
     }
 
     public bool IsOn(string key)
     {
+        if (_flagCacheEntryOptions is null)
+            return _flagManager.IsOn(key);
+
         return
             _flagCache.Cache
                 .GetOrCreate(
@@ -62,6 +67,9 @@ internal class FlagCacheService : IFlagCacheService
 
     public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
     {
+        if (_flagCacheEntryOptions is null)
+            return _flagManager.IsOnAsync(key, cancellationToken);
+
         return
             _flagCache.Cache
                 .GetOrCreateAsync(

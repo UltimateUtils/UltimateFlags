@@ -10,7 +10,7 @@
 | # | 심각도 | 내용 | 재현 |
 |---|---|---|---|
 | 1 | 높음 | 빈 이름(`""`) 플래그를 만들 수 있고, 그 자식의 Key가 루트 플래그 Key와 겹쳐 계층 판정이 깨짐 | 재현됨 |
-| 2 | 높음 | `CacheTimeLimitInSec`를 0 이하로 설정하면 `IFlagCacheService` 생성 시 예외 발생 | 재현됨 |
+| 2 | 높음 | ~~`CacheTimeLimitInSec`를 0 이하로 설정하면 `IFlagCacheService` 생성 시 예외 발생~~ **수정됨** | 재현됨 |
 | 3 | 중간 | IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음 | 코드 분석 |
 | 4 | 중간 | Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐 | 코드 분석 |
 | 5 | 중간 | Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음) | 코드 분석 |
@@ -48,6 +48,12 @@
 `string.IsNullOrWhiteSpace(name)`이면 `InvalidFlagName`을 던지고, 정규식도 `^[^ .]+$`로 바꿉니다. 탭이나 개행 같은 공백 문자 전체를 막으려면 `\s`를 쓰는 것이 좋습니다.
 
 ## 2. [높음] `CacheTimeLimitInSec <= 0`이면 캐시 서비스 생성 실패 (재현됨)
+
+> **수정됨 (2026-12-10)**
+> - `0`은 "캐시 사용 안 함"으로 정의했습니다. Scoped/Singleton `FlagCacheService`는 캐시를 거치지 않고 매번 `IFlagManager.IsOn`을 호출합니다.
+> - 음수는 options 검증(`Validate` + `ValidateOnStart`)에서 거부합니다. 호스트를 쓰면 앱 시작 시, 아니면 처음 options를 읽을 때 `OptionsValidationException`이 납니다. 전처럼 요청마다 `ArgumentOutOfRangeException`이 나지는 않습니다.
+> - `UltimateFlagConfiguration.CacheTimeLimitInSec`에 문서 주석을, EF README(영/한)에 0과 음수의 의미를 추가했습니다.
+> - 회귀 테스트로 `Tests/UltimateFlags.EF.IntegrationTests/DI/CacheTimeLimitTests.cs`(10개)를 추가했습니다. 0일 때 DB 변경이 바로 보이는지, 대조군인 60초일 때 캐시가 유지되는지, 음수가 거부되는지를 Scoped/Singleton, 동기/비동기로 검증합니다.
 
 **위치**
 - `UltimateFlags.EF/Services/FlagCacheService.cs:34-40`

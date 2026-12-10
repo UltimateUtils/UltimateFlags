@@ -1,0 +1,172 @@
+# 코드 리뷰 결과
+
+- 대상: `wip` 브랜치 (`a1f6a4a`), 라이브러리 4개 프로젝트(`UltimateFlags.Abstraction`, `UltimateFlags`, `UltimateFlags.EF`, `UltimateFlags.Configuration`)와 예제 API
+- 기준일: 2026-12-10
+- 테스트 현황: `dotnet test UltimateFlags.slnx` 기준 전체 1,097개 통과 (EF 통합 885, Configuration 통합 210, 단위 2)
+- "재현됨" 표시는 SQLite in-memory 스크래치 프로그램으로 실제 동작을 확인했다는 뜻입니다.
+
+## 요약
+
+| # | 심각도 | 내용 | 재현 |
+|---|---|---|---|
+| 1 | 높음 | 빈 이름(`""`) 플래그를 만들 수 있고, 그 자식의 Key가 루트 플래그 Key와 겹쳐 계층 판정이 깨짐 | 재현됨 |
+| 2 | 높음 | `CacheTimeLimitInSec`를 0 이하로 설정하면 `IFlagCacheService` 생성 시 예외 발생 | 재현됨 |
+| 3 | 중간 | IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음 | 코드 분석 |
+| 4 | 중간 | Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐 | 코드 분석 |
+| 5 | 중간 | Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음) | 코드 분석 |
+| 6 | 낮음 | 존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생 | 재현됨 |
+| 7 | 낮음 | 중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐 | 코드 분석 |
+| 8 | 낮음 | ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음) | 코드 분석 |
+| 9 | 낮음 | `GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음) | 코드 분석 |
+| 10 | 사소 | 문서 주석, `Area` 문자열의 복사·붙여넣기 오류 | 코드 분석 |
+| 11 | 사소 | 예제 API에 예외 매핑이 없어 `ClientFault`도 500으로 응답 | 코드 분석 |
+
+---
+
+## 1. [높음] 빈 이름 플래그 허용 → Key 충돌과 계층 판정 오류 (재현됨)
+
+**위치**
+- `UltimateFlags.EF/Services/FlagCommandService.cs:44-54`, `:166-176` (`_validateFlagName`)
+- `UltimateFlags.EF/Services/Singleton/FlagCommandService.cs:48-58`, `:201-211`
+- `UltimateFlags/Converters/FlagConverter.cs:14-24`
+- `UltimateFlags.Abstraction/Entities/Flag.cs:13`, `Contracts/FlagCreationRequest.cs:7` (정규식 `^[^ .]*$`도 빈 문자열 허용)
+
+**문제**
+이름 검증은 `.`과 공백만 막고 빈 문자열은 통과시킵니다. 그런데 `ToEntity`는 부모 Key가 비어 있으면 구분자를 붙이지 않습니다. 그래서 빈 이름의 루트 플래그(Key `""`) 아래에 `x`를 만들면 자식의 Key가 `"x"`가 되어 루트 플래그 `x`와 구별되지 않습니다.
+
+**재현 결과**
+```
+[1] empty-name root created: key=''
+[1] child of empty root: key='x', parent IsOn=false, IsOn('x')=True   ← 부모가 OFF인데 ON
+[1] root 'x' create -> FlagCreationFailed                              ← FlagDuplicateFound도 아님
+```
+- 부모가 꺼져 있어도 `IsOn("x")`가 `true`를 반환합니다. Key에서 조상 목록을 만들 때 부모(`""`)가 빠지기 때문입니다.
+- 이후 루트 `x`를 만들면 Key 유니크 인덱스에 걸립니다. `Exists(name, parentId)` 검사는 통과하므로 `FlagDuplicateFound`가 아닌 원인 불명의 `FlagCreationFailed`가 납니다.
+- `Name`이 `null`로 들어오면(JSON 바인딩 등) `Regex.IsMatch`가 `ArgumentNullException`을 던집니다.
+
+**제안**
+`string.IsNullOrWhiteSpace(name)`이면 `InvalidFlagName`을 던지고, 정규식도 `^[^ .]+$`로 바꿉니다. 탭이나 개행 같은 공백 문자 전체를 막으려면 `\s`를 쓰는 것이 좋습니다.
+
+## 2. [높음] `CacheTimeLimitInSec <= 0`이면 캐시 서비스 생성 실패 (재현됨)
+
+**위치**
+- `UltimateFlags.EF/Services/FlagCacheService.cs:34-40`
+- `UltimateFlags.EF/Services/Singleton/FlagCacheService.cs:32-37`
+- `UltimateFlags.Abstraction/Config/UltimateFlagConfiguration.cs:9`
+
+**문제**
+`AbsoluteExpirationRelativeToNow`는 양수여야 합니다. 캐시를 끄려고 `0`을 넣는 것은 흔한 설정인데, 이 경우 생성자에서 예외가 납니다. Scoped 모드에서는 요청마다, Singleton 모드에서는 첫 해석 시점에 실패합니다.
+
+**재현 결과**
+```
+[2] CacheTimeLimitInSec=0 -> ArgumentOutOfRangeException: The relative expiration value must be positive.
+```
+
+**제안**
+`ValidateDataAnnotations()`/`ValidateOnStart()`로 시작 시점에 검증하거나, `0`을 "캐시 사용 안 함"으로 정의하고 이 경우 `IFlagManager.IsOn`을 바로 호출합니다.
+
+## 3. [중간] IsOn 캐시 무효화 경쟁 조건
+
+**위치**
+- `UltimateFlags.EF/Managers/FlagManager.cs:670-673` (`_InvalidateCache`)
+- `UltimateFlags.EF/Services/FlagCacheService.cs:43-51`, `Singleton/FlagCacheService.cs:40-70`
+
+**문제**
+`GetOrCreate`의 팩토리가 DB에서 값을 읽은 뒤 캐시에 넣기 전에 다른 요청이 쓰기와 `Cache.Clear()`를 끝내면, 이전 값이 다시 캐시에 들어가 `CacheTimeLimitInSec` 동안 남습니다. 주석에는 "다른 프로세스는 TTL까지 stale"이라고만 되어 있지만, 같은 프로세스 안에서도 같은 일이 생깁니다.
+
+DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 공유합니다. 그래서 앱이 명시적 트랜잭션을 쓰면 `SaveChanges`나 `ExecuteUpdate`(Enable/Disable) 직후, 커밋 전에 캐시가 비워집니다. 그 사이 다른 요청이 커밋 전 값을 읽어 캐시할 수 있습니다.
+
+**제안**
+최소한 README에 "쓰기 직후에도 최대 TTL 동안 이전 값이 보일 수 있음"을 명시합니다. 근본적으로 막으려면 세대 번호(generation counter)를 두고, 팩토리 시작 시점의 세대가 바뀌었으면 결과를 캐시하지 않는 방식을 쓸 수 있습니다.
+
+## 4. [중간] Configuration 백엔드의 Async 메서드가 전부 `NotSupported`
+
+**위치**
+- `UltimateFlags.Configuration/Services/FlagService.cs:27-30`
+- `UltimateFlags.Configuration/Services/FlagQueryService.cs:110-161`
+- `UltimateFlags.Configuration/Services/FlagCacheService.cs:27-40` 및 `Services/Singleton/*`
+
+**문제**
+`IFlagService.IsOnAsync`, `IFlagQueryService.GetAsync` 같은 조회 메서드는 메모리 안의 데이터만 읽으므로 비동기로 제공할 수 있습니다. 그런데도 전부 예외를 던집니다. 같은 추상화(`UltimateFlags.Abstraction`)에 맞춰 짠 코드가 백엔드를 EF에서 Configuration으로 바꾸면 런타임에 실패합니다. `IFlagCacheService.Evict`/`Clear`도 캐시가 없으므로 예외보다는 no-op이 자연스럽습니다.
+
+**제안**
+조회 계열은 `Task.FromResult(동기 결과)`로 구현하고, `Evict`/`Clear`는 아무것도 하지 않게 합니다. 쓰기 계열만 `NotSupported`로 남깁니다.
+
+## 5. [중간] Configuration 백엔드가 설정의 `Key`를 검증하지 않음
+
+**위치**
+- `UltimateFlags.Configuration/Config/FlagsConfigExtensions.cs:24-51`
+
+**문제**
+`Key`는 설정 파일 값을 그대로 쓰고 `ParentId`/`Name`과 맞는지 확인하지 않습니다. `IsOn`은 Key 문자열만으로 조상을 찾기 때문에, 오타 하나로 부모 플래그가 무시되거나 엉뚱한 플래그가 부모로 판정됩니다. 그 밖의 오류는 모두 `ToDictionary`/인덱서의 일반 예외로 나타납니다(중복 Id/Key/Name은 `ArgumentException`, 없는 부모는 `KeyNotFoundException`). `Id`를 빠뜨리면 `Guid.Empty`가 되어 중복 오류로 보입니다. `FlagsComplexProvider`는 지연 생성되므로 이 오류는 앱 시작이 아니라 첫 요청에서 드러납니다.
+
+**제안**
+빌드할 때 `flag.Key == parent.Key + "." + flag.Name`(루트는 `Name`)을 검증하고, 어느 플래그가 왜 잘못됐는지 알려주는 메시지를 던집니다. 아예 Key를 설정에서 받지 않고 계산하는 방법도 있습니다.
+
+## 6. [낮음] 존재하지 않는 ID로 Purge하면 `FlagNotDeleted` (재현됨)
+
+**위치**
+- `UltimateFlags.EF/Managers/FlagManager.cs:754-761`, `:787-794`
+
+**문제**
+`IFlagCommandService.Purge` 문서에는 "없으면 `FlagNotFound`"라고 되어 있지만, 실제로는 `Read(id, deleted: true)`가 null이면 무조건 `FlagNotDeleted`를 던집니다. API 사용자가 404와 409를 구분할 수 없습니다. 같은 위치의 `Area`도 `Delete(id)`로 잘못 적혀 있습니다.
+
+**재현 결과**
+```
+[3] Purge(unknown id) -> FlagNotDeleted
+```
+
+**제안**
+`deleted: null`로 조회한 뒤 null이면 `FlagNotFound`, 삭제되지 않은 상태면 `FlagNotDeleted`를 던집니다. `_Restore`가 이미 이 방식입니다.
+
+## 7. [낮음] 중복 외의 `DbUpdateException`이 사라짐
+
+**위치**
+- `UltimateFlags.EF/Managers/FlagManager.cs:316-330`, `:647-664`
+
+**문제**
+중복이 아닌 DB 오류(FK 위반, 제약 위반 등)는 로그만 남기고 `0`을 반환합니다. 서비스는 이를 `FlagCreationFailed` 같은 예외로 바꾸지만 `InnerException`이 없어 호출자는 원인을 알 수 없습니다. 예외 클래스들에 `(message, innerException)` 생성자도 없습니다.
+
+**제안**
+예외 기반 클래스에 inner exception 생성자를 추가하고 `ServerFault`에 원인을 실어 던집니다.
+
+## 8. [낮음] ReadOnly `ReadAll(parentId, deleted)`가 `parentId`를 무시함
+
+**위치**
+- `UltimateFlags.Configuration/Repositories/ReadOnly/FlagQueryRepository.cs:77-94`
+
+**문제**
+일반 버전(`Repositories/FlagQueryRepository.cs:89`)에는 `flag.ParentId == parentId` 조건이 있지만, ReadOnly 버전에는 빠져 있어 모든 플래그를 반환합니다. 지금은 Configuration `FlagManager`가 이 메서드를 부르지 않아 드러나지 않지만, 나중에 쓰면 바로 버그가 됩니다. 두 파일이 생성자만 빼고 거의 같으므로 하나로 합치는 편이 안전합니다.
+
+## 9. [낮음] `GetAllDeleted`에 페이지 정보 검증 없음
+
+**위치**
+- `UltimateFlags.EF/Services/FlagQueryService.cs:78`, `:167` (Singleton과 Configuration도 같음)
+
+**문제**
+`List`/`ListAsync`는 `pageNumber > 0 && pageSize > 0`을 검사해 `InvalidPaginationInfo`를 던지는데, `GetAllDeleted`는 검사하지 않습니다. 두 메서드 모두 `pageSize` 상한도 없습니다.
+
+## 10. [사소] 문서 주석과 `Area` 문자열 오류
+
+- `IFlagCommandService.cs:22`, `:138`: "Only name may be updated."라고 되어 있지만 실제로 바꿀 수 있는 것은 `IsOn`과 `Description`이고, Name은 바꿀 수 없습니다.
+- `IFlagQueryService.cs:73-78`, `:164-169`: `List`에 없는 ParentId 파라미터를 설명합니다. `Area` 문자열에도 존재하지 않는 `rootId`가 있습니다.
+- `FlagManager.cs`: `Enable(key)`/`Disable(key)`/`EnableAsync(key)`/`DisableAsync(key)`의 `Area`가 `(id)`로, `_Restore`/`_RestoreAsync`의 첫 `Area`가 `_Delete(id)`로 적혀 있습니다.
+- `FlagCommandService.PurgeAsync`/`RestoreAsync`의 `Area`가 `nameof(Purge)`/`nameof(Restore)`를 씁니다.
+- `FlagDbContext.cs:69-101`: 호출되지 않는 `_UpdateConcurrencyTokens`(todo 포함)와 주석 처리된 코드, 쓰이지 않는 `ConcurrencyToken` 상수, 쓰이지 않는 제네릭 파라미터 `TContext`가 남아 있습니다.
+
+## 11. [사소] 예제 API에 예외 → HTTP 상태 매핑 없음
+
+**위치**
+- `Examples/*/Utils/HostingExtensions.cs`
+
+**문제**
+`FlagNotFound`나 `FlagDuplicateFound` 같은 `ClientFault`가 모두 500으로 응답됩니다. 예제는 사용자가 그대로 복사해 쓰기 쉬우므로, `IExceptionHandler`로 `ClientFault`는 4xx, `ConcurrencyConflict`는 409로 매핑하는 예시를 넣어두면 좋습니다.
+
+---
+
+## 설계 관련 참고 (버그 아님)
+
+- **소프트 삭제된 플래그도 이름을 점유합니다.** Key/(ParentId, Name) 유니크 인덱스가 삭제된 행까지 포함하므로, 같은 이름으로 다시 만들려면 먼저 Purge해야 합니다. 동작은 일관되지만 `FlagDuplicateFound`만 보고는 이유를 알기 어려우므로 문서나 예외 메시지에 적어두는 것을 권합니다.
+- **Delete와 Restore가 비대칭입니다.** Delete는 하위 트리 전체를 삭제하지만, Restore는 대상과 조상만 복구합니다(문서화되어 있음). 하위 트리를 함께 복구하는 옵션이 있으면 편할 수 있습니다.
+- **대소문자 처리가 백엔드마다 다릅니다.** Key 조회와 `List` 검색은 EF에서는 DB 콜레이션(SQL Server 기본은 대소문자 무시, SQLite는 구분)을 따르고, Configuration에서는 ordinal(구분)입니다. 그래서 백엔드에 따라 `IsOn("Feature.A")` 결과가 달라질 수 있습니다.
+- **`_RestoreAsync` 안에서 동기 DB 호출을 합니다.** `_restoreAncestors`가 동기 `Get`을 호출합니다(`FlagManager.cs:910-924`, todo로 표시됨).

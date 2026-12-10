@@ -12,7 +12,7 @@
 | 1 | 높음 | ~~빈 이름(`""`) 플래그를 만들 수 있고, 그 자식의 Key가 루트 플래그 Key와 겹쳐 계층 판정이 깨짐~~ **수정됨** | 재현됨 |
 | 2 | 높음 | ~~`CacheTimeLimitInSec`를 0 이하로 설정하면 `IFlagCacheService` 생성 시 예외 발생~~ **수정됨** | 재현됨 |
 | 3 | 중간 | IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음 | 코드 분석 |
-| 4 | 중간 | Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐 | 코드 분석 |
+| 4 | 중간 | ~~Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐~~ **수정됨** | 코드 분석 |
 | 5 | 중간 | ~~Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음)~~ **수정됨** | 코드 분석 |
 | 6 | 낮음 | ~~존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생~~ **수정됨** | 재현됨 |
 | 7 | 낮음 | ~~중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐~~ **수정됨** | 코드 분석 |
@@ -94,6 +94,14 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 최소한 README에 "쓰기 직후에도 최대 TTL 동안 이전 값이 보일 수 있음"을 명시합니다. 근본적으로 막으려면 세대 번호(generation counter)를 두고, 팩토리 시작 시점의 세대가 바뀌었으면 결과를 캐시하지 않는 방식을 쓸 수 있습니다.
 
 ## 4. [중간] Configuration 백엔드의 Async 메서드가 전부 `NotSupported`
+
+> **수정됨 (2026-12-10)**
+> - Scoped와 Singleton의 `IFlagService.IsOnAsync`, `IFlagCacheService.IsOnAsync`, `IFlagQueryService`의 `*Async` 8개를 구현했습니다. 새 헬퍼 `UltimateFlags.Configuration/Utils/CompletedTasks.cs`가 동기 메서드 결과를 완료된 `Task`로 돌려줍니다. ReadOnly 변형은 같은 서비스 클래스를 쓰므로 함께 해결됩니다.
+>   - 동기 메서드가 던진 예외(`FlagNotFound`, `InvalidPaginationInfo` 등)는 호출 시점에 던지지 않고 실패한 `Task`에 담아 돌려줍니다.
+>   - 이미 취소된 토큰이 들어오면 취소된 `Task`를 돌려줍니다.
+> - 캐시가 없으므로 `IFlagCacheService.Evict`/`Clear`는 아무것도 하지 않습니다. 쓰기 메서드(`IFlagCommandService`)는 동기·비동기 모두 그대로 `NotSupported`입니다.
+> - Configuration README(영/한)의 `IFlagCacheService` 설명이 "메모리 캐시를 쓰고 `CacheTimeLimitInSec`로 유지 시간을 정한다"고 잘못 적혀 있어서 바로잡았습니다. 이 패키지는 아무것도 캐시하지 않고 해당 설정도 효과가 없습니다. Async 지원 내용도 README에 추가했습니다.
+> - 회귀 테스트로 `Tests/UltimateFlags.Configuration.IntegrationTests/Services/AsyncMethodsTests.cs`(10개 × 등록 방식 4가지 = 40개)를 추가했습니다. 수정 전에는 쓰기 메서드가 `NotSupported`인지 확인하는 테스트를 뺀 36개가 실패했습니다.
 
 **위치**
 - `UltimateFlags.Configuration/Services/FlagService.cs:27-30`

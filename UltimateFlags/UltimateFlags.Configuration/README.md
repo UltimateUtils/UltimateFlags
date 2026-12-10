@@ -117,36 +117,23 @@ IFlagCacheService
 
 3. `IFlagCommandService`
 
-    Provides various methods for changing flag values, but all of them throw a `NotSupported` exception.
+    Provides various methods for changing flag values, but all of them, sync and async, throw a `NotSupported` exception.
     This is because the values come from Configuration. To change flag values, you must access and modify the configuration directly.
     They cannot be changed through the UltimateFlags services. If you need that functionality, consider using another package such as `UltimateFlags.EF`.
 
 
 4. `IFlagCacheService`
 
-    Provides a pair of methods that return the same results as the methods of `IFlagService`, except that the results are stored in a memory cache. They return results the fastest by using the cache.
-    It also provides the following two methods for removing cached values.
+    Provides the same methods as `IFlagService`, plus `Evict` and `Clear` for removing cached values.
+    In this package the flags are already held in memory, so nothing is cached: `IsOn`/`IsOnAsync` return the same results as `IFlagService`, `Evict` and `Clear` do nothing, and `CacheTimeLimitInSec` has no effect.
+    The service exists so that code written against `IFlagCacheService` also works with `UltimateFlags.EF`, which does cache.
 
 ```csharp
-public void Evict(string key); // Remove a single cache item
-public void Clear();           // Remove all cached items
+public void Evict(string key); // Does nothing in this package
+public void Clear();           // Does nothing in this package
 ```
 
-    The maximum cache duration can be set through configuration.
-    When using environment variables, set the following value:
-
-    `UltimateFlags:CacheTimeLimitInSec` (Windows)
-    `UltimateFlags__CacheTimeLimitInSec` (Linux)
-
-    When configuring it in `appsettings.json`, it should look like this:
-
-```json
-{
-    "UltimateFlags": {
-        "CacheTimeLimitInSec": 60
-    }
-}
-```
+    The async methods of `IFlagService`, `IFlagQueryService` and `IFlagCacheService` are supported. Because the flags are in memory, they return already completed tasks.
 
 
 ## DI Registration

@@ -5,6 +5,7 @@ using UltimateFlags.Abstraction.Entities;
 using UltimateFlags.Abstraction.Exceptions.ClientFaults;
 using UltimateFlags.Abstraction.Services;
 using UltimateFlags.Configuration.Managers;
+using UltimateFlags.Configuration.Utils;
 using UltimateFlags.Converters;
 using UltimatePagination;
 using UltimatePagination.Abstraction;
@@ -134,12 +135,12 @@ internal class FlagQueryService : IFlagQueryService
 
     public Task<FlagResponse?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(GetAsync)}(id)", };
+        return CompletedTasks.From(() => Get(id), cancellationToken);
     }
 
     public Task<FlagResponse> GetRequiredAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(GetRequiredAsync)}(id)", };
+        return CompletedTasks.From(() => GetRequired(id), cancellationToken);
     }
 
     public Task<FlagResponse?> GetAsync(
@@ -147,7 +148,7 @@ internal class FlagQueryService : IFlagQueryService
         Guid? parentId,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(GetAsync)}(name, parentId)", };
+        return CompletedTasks.From(() => Get(name, parentId), cancellationToken);
     }
 
     public Task<FlagResponse> GetRequiredAsync(
@@ -155,17 +156,17 @@ internal class FlagQueryService : IFlagQueryService
         Guid? parentId,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(GetRequiredAsync)}(name, parentId)", };
+        return CompletedTasks.From(() => GetRequired(name, parentId), cancellationToken);
     }
 
     public Task<FlagResponse?> GetAsync(string key, CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(GetAsync)}(key)", };
+        return CompletedTasks.From(() => Get(key), cancellationToken);
     }
 
     public Task<FlagResponse> GetRequiredAsync(string key, CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(GetRequiredAsync)}(key)", };
+        return CompletedTasks.From(() => GetRequired(key), cancellationToken);
     }
 
     public Task<IPagedList<FlagResponse>> GetAllDeletedAsync(
@@ -173,7 +174,7 @@ internal class FlagQueryService : IFlagQueryService
         int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(GetAllDeletedAsync)}(pageNumber, pageSize)", };
+        return CompletedTasks.From(() => GetAllDeleted(pageNumber, pageSize), cancellationToken);
     }
 
     public Task<IPagedList<FlagResponse>> ListAsync(
@@ -183,7 +184,7 @@ internal class FlagQueryService : IFlagQueryService
         int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagQueryService)}.{nameof(ListAsync)}(searchString, isOn, pageNumber, pageSize)", };
+        return CompletedTasks.From(() => List(searchString, isOn, pageNumber, pageSize), cancellationToken);
     }
 
     private static bool _IsValidPaginationInfo(

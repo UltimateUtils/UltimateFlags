@@ -7,19 +7,32 @@ using UltimateUtils.Extensions;
 
 namespace UltimateFlags.Configuration.Repositories;
 
+/// <summary>
+///     Reads the flags of the configuration, reloaded when the configuration changes.
+/// </summary>
+/// <remarks>
+///     The read-only registration uses <see cref="ReadOnly.FlagQueryRepository" />, which runs the same queries over flags
+///     that are read once at registration.
+/// </remarks>
 public class FlagQueryRepository : IFlagQueryRepository
 {
-    private readonly ILogger<FlagQueryRepository> _logger;
+    private readonly ILogger _logger;
 
     private readonly FlagsComplex _flagsComplex;
 
     public FlagQueryRepository(
         ILogger<FlagQueryRepository> logger,
         FlagsComplexProvider flagsComplexProvider)
+        // Taken once per scope so a reload never changes the flags in the middle of a request.
+        : this(logger, flagsComplexProvider.Current)
+    {
+    }
+
+    // Protected, so dependency injection (which only considers public constructors) never picks it for this class.
+    protected FlagQueryRepository(ILogger logger, FlagsComplex flagsComplex)
     {
         _logger = logger;
-        // Taken once per scope so a reload never changes the flags in the middle of a request.
-        _flagsComplex = flagsComplexProvider.Current;
+        _flagsComplex = flagsComplex;
     }
 
     public Flag? Read(Guid id, bool? deleted = false, bool includeParent = false)

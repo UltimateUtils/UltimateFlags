@@ -16,7 +16,7 @@
 | 5 | 중간 | ~~Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음)~~ **수정됨** | 코드 분석 |
 | 6 | 낮음 | ~~존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생~~ **수정됨** | 재현됨 |
 | 7 | 낮음 | ~~중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐~~ **수정됨** | 코드 분석 |
-| 8 | 낮음 | ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음) | 코드 분석 |
+| 8 | 낮음 | ~~ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음)~~ **수정됨** | 코드 분석 |
 | 9 | 낮음 | `GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음) | 코드 분석 |
 | 10 | 사소 | ~~문서 주석, `Area` 문자열의 복사·붙여넣기 오류~~ **수정됨** | 코드 분석 |
 | 11 | 사소 | 예제 API에 예외 매핑이 없어 `ClientFault`도 500으로 응답 | 코드 분석 |
@@ -191,6 +191,12 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 예외 기반 클래스에 inner exception 생성자를 추가하고 `ServerFault`에 원인을 실어 던집니다.
 
 ## 8. [낮음] ReadOnly `ReadAll(parentId, deleted)`가 `parentId`를 무시함
+
+> **수정됨 (2026-12-10)**
+> - 리뷰 제안대로 두 저장소를 하나로 합쳤습니다.
+>   - 조회 코드는 `Repositories/FlagQueryRepository.cs`에만 둡니다. 이 클래스에 `(ILogger, FlagsComplex)`를 받는 protected 생성자를 추가했습니다. DI는 public 생성자만 보므로, 일반 등록에서는 지금처럼 `FlagsComplexProvider` 생성자가 쓰입니다.
+>   - `Repositories/ReadOnly/FlagQueryRepository.cs`는 이 클래스를 상속하고 생성자만 가집니다. 그래서 `ReadAll(parentId, deleted)`도 `parentId`로 거릅니다. 두 클래스 이름과 public 생성자는 그대로입니다.
+> - 회귀 테스트로 `Tests/UltimateFlags.Configuration.IntegrationTests/Repositories/FlagQueryRepositoryTests.cs`를 추가했습니다. 루트, 자식, 손자, 리프, 없는 부모를 `deleted`의 세 값으로 조회하는 9개 경우를 일반·ReadOnly 저장소에서 각각 돌려 18개입니다. 수정 전에는 ReadOnly 쪽 8개가 실패했습니다. 나머지 한 경우("A의 삭제된 자식")는 삭제된 플래그가 하나뿐이라 우연히 통과했습니다.
 
 **위치**
 - `UltimateFlags.Configuration/Repositories/ReadOnly/FlagQueryRepository.cs:77-94`

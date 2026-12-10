@@ -77,6 +77,14 @@ internal class FlagQueryService : IFlagQueryService
 
     public IPagedList<FlagResponse> GetAllDeleted(int pageNumber = 1, int pageSize = 20)
     {
+        if (!PaginationRules.IsValid(pageNumber, pageSize))
+        {
+            throw new InvalidPaginationInfo(PaginationRules.ErrorMessage)
+            {
+                Area = $"{nameof(FlagQueryService)}.{nameof(GetAllDeleted)}(pageNumber, pageSize)",
+            };
+        }
+
         IPagedList<Flag> deletedEntities = _flagManager.GetAllDeleted(pageNumber, pageSize);
 
         return deletedEntities.Convert(entity => entity.ToContract());
@@ -88,9 +96,9 @@ internal class FlagQueryService : IFlagQueryService
         int pageNumber = 1,
         int pageSize = 20)
     {
-        if (!_IsValidPaginationInfo(pageNumber, pageSize))
+        if (!PaginationRules.IsValid(pageNumber, pageSize))
         {
-            throw new InvalidPaginationInfo
+            throw new InvalidPaginationInfo(PaginationRules.ErrorMessage)
             {
                 Area = $"{nameof(FlagQueryService)}.{nameof(List)}(searchString, isOn, pageNumber, pageSize)",
             };
@@ -169,6 +177,14 @@ internal class FlagQueryService : IFlagQueryService
         int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
+        if (!PaginationRules.IsValid(pageNumber, pageSize))
+        {
+            throw new InvalidPaginationInfo(PaginationRules.ErrorMessage)
+            {
+                Area = $"{nameof(FlagQueryService)}.{nameof(GetAllDeletedAsync)}(pageNumber, pageSize)",
+            };
+        }
+
         IPagedList<Flag> deletedEntities = await _flagManager.GetAllDeletedAsync(pageNumber, pageSize, cancellationToken);
 
         return deletedEntities.Convert(entity => entity.ToContract());
@@ -181,9 +197,9 @@ internal class FlagQueryService : IFlagQueryService
         int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        if (!_IsValidPaginationInfo(pageNumber, pageSize))
+        if (!PaginationRules.IsValid(pageNumber, pageSize))
         {
-            throw new InvalidPaginationInfo
+            throw new InvalidPaginationInfo(PaginationRules.ErrorMessage)
             {
                 Area = $"{nameof(FlagQueryService)}.{nameof(ListAsync)}(searchString, isOn, pageNumber, pageSize)",
             };
@@ -200,10 +216,5 @@ internal class FlagQueryService : IFlagQueryService
                         cancellationToken);
 
         return foundEntities.Convert(entity => entity.ToContract());
-    }
-
-    private static bool _IsValidPaginationInfo(int pageNumber, int pageSize)
-    {
-        return pageNumber > 0 && pageSize > 0;
     }
 }

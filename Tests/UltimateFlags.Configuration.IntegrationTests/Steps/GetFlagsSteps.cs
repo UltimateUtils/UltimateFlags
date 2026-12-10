@@ -57,7 +57,7 @@ public class GetFlagsSteps
     [When("retrieve all flags")]
     public void RetrieveAllFlags()
     {
-        FlagResponse[] actualFlags = [.. _flagQueryService.List(pageSize: int.MaxValue)];
+        FlagResponse[] actualFlags = [.. _flagQueryService.List(pageSize: PaginationRules.MaxPageSize)];
 
         _scenarioContext.Set(actualFlags, ContextKeys.AllFlagsKey);
     }

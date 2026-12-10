@@ -17,7 +17,7 @@
 | 6 | 낮음 | ~~존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생~~ **수정됨** | 재현됨 |
 | 7 | 낮음 | ~~중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐~~ **수정됨** | 코드 분석 |
 | 8 | 낮음 | ~~ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음)~~ **수정됨** | 코드 분석 |
-| 9 | 낮음 | `GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음) | 코드 분석 |
+| 9 | 낮음 | ~~`GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음)~~ **수정됨** | 코드 분석 |
 | 10 | 사소 | ~~문서 주석, `Area` 문자열의 복사·붙여넣기 오류~~ **수정됨** | 코드 분석 |
 | 11 | 사소 | 예제 API에 예외 매핑이 없어 `ClientFault`도 500으로 응답 | 코드 분석 |
 
@@ -205,6 +205,15 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 일반 버전(`Repositories/FlagQueryRepository.cs:89`)에는 `flag.ParentId == parentId` 조건이 있지만, ReadOnly 버전에는 빠져 있어 모든 플래그를 반환합니다. 지금은 Configuration `FlagManager`가 이 메서드를 부르지 않아 드러나지 않지만, 나중에 쓰면 바로 버그가 됩니다. 두 파일이 생성자만 빼고 거의 같으므로 하나로 합치는 편이 안전합니다.
 
 ## 9. [낮음] `GetAllDeleted`에 페이지 정보 검증 없음
+
+> **수정됨 (2026-12-10)**
+> - 새 `UltimateFlags.Abstraction/Services/PaginationRules.cs`에 페이지 규칙을 모았습니다. `pageNumber`는 1 이상, `pageSize`는 1 이상 `MaxPageSize`(1000) 이하입니다.
+> - EF와 Configuration, Scoped와 Singleton 서비스 네 곳의 `List`/`ListAsync`/`GetAllDeleted`/`GetAllDeletedAsync`가 모두 이 규칙으로 검사합니다. 어기면 `InvalidPaginationInfo`를 던지고, 메시지에 허용 범위를 적습니다. 서비스마다 있던 `_IsValidPaginationInfo`는 지웠습니다.
+> - **동작 변경:** `pageSize`가 1000을 넘는 호출은 이제 예외를 받습니다. 기존 테스트가 "전부 가져오기"용으로 `pageSize: int.MaxValue`를 쓰고 있어서 `PaginationRules.MaxPageSize`로 바꿨습니다.
+> - `IFlagQueryService`의 문서 주석과 EF·Configuration README(영/한)에 규칙을 적었습니다.
+> - 회귀 테스트로 `PaginationValidationTests`를 추가했습니다. 페이지 값 9가지 × 두 조회 메서드 × 동기/비동기로 구성되며, EF는 Scoped/Singleton에서 72개, Configuration은 등록 방식 4가지에서 144개입니다.
+>   - 수정 전에는 유효하지 않은 경우가 모두 실패했습니다(EF 48개, Configuration 96개).
+>   - 이 가운데 `List`의 1 미만 경우는 기존에도 예외를 던졌습니다. 새 오류 메시지를 확인하기 때문에 실패한 것입니다.
 
 **위치**
 - `UltimateFlags.EF/Services/FlagQueryService.cs:78`, `:167` (Singleton과 Configuration도 같음)

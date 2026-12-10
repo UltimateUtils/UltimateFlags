@@ -113,6 +113,7 @@ IFlagCacheService
 2. `IFlagQueryService`
 
     Flag의 값들을 확인하는 여러 method들이 있습니다.
+    페이지 단위로 조회하는 method들(`List`, `GetAllDeleted`와 각각의 async 버전)은 1 이상의 `pageNumber`와 1~1000 사이의 `pageSize`(`PaginationRules.MaxPageSize`)를 받습니다. 범위를 벗어나면 `InvalidPaginationInfo`를 던집니다.
 
 
 3. `IFlagCommandService`

@@ -181,7 +181,7 @@ public class FlagManagementSteps
     {
         Guid[] expectedDeletedIds = [.. deletedIds.Split(',').Select(Guid.Parse)];
         IEnumerable<FlagResponse> actualDeletedFlags = _scenarioContext.Get<IEnumerable<FlagResponse>>();
-        IPagedList<FlagResponse> allDeletedFlags = _flagQueryService.GetAllDeleted(1, int.MaxValue);
+        IPagedList<FlagResponse> allDeletedFlags = _flagQueryService.GetAllDeleted(1, PaginationRules.MaxPageSize);
 
         Assert.That(actualDeletedFlags.Select(f => f.Id), Is.EquivalentTo(expectedDeletedIds));
         Assert.That(allDeletedFlags.Select(f => f.Id), Is.EquivalentTo(expectedDeletedIds));
@@ -192,7 +192,7 @@ public class FlagManagementSteps
     {
         Guid[] expectedNotDeletedIds = [.. notDeletedIds.Split(',').Select(Guid.Parse)];
 
-        IPagedList<FlagResponse> allDeletedFlags = _flagQueryService.GetAllDeleted(1, int.MaxValue);
+        IPagedList<FlagResponse> allDeletedFlags = _flagQueryService.GetAllDeleted(1, PaginationRules.MaxPageSize);
 
         Assert.That(allDeletedFlags.Select(f => f.Id).Intersect(expectedNotDeletedIds), Is.Empty);
     }
@@ -208,7 +208,7 @@ public class FlagManagementSteps
             Assert.That(foundFlag, Is.Null);
         }
 
-        FlagResponse[] allDeleted = [.. _flagQueryService.GetAllDeleted(1, int.MaxValue)];
+        FlagResponse[] allDeleted = [.. _flagQueryService.GetAllDeleted(1, PaginationRules.MaxPageSize)];
         Assert.That(allDeleted.Select(f => f.Id).Intersect(expectedPurgedIds), Is.Empty);
     }
 
@@ -225,7 +225,7 @@ public class FlagManagementSteps
     {
         Guid[] expectedDeletedIds = [.. deletedIdsString.Split(',').Select(Guid.Parse)];
 
-        IPagedList<FlagResponse> deletedFlags = _flagQueryService.GetAllDeleted(1, int.MaxValue);
+        IPagedList<FlagResponse> deletedFlags = _flagQueryService.GetAllDeleted(1, PaginationRules.MaxPageSize);
 
         Assert.That(expectedDeletedIds, Is.SubsetOf(deletedFlags.Select(f => f.Id)));
     }
@@ -245,7 +245,7 @@ public class FlagManagementSteps
     {
         Guid[] expectedRestoredIds = [.. restoredIds.Split(',').Select(Guid.Parse)];
 
-        IPagedList<FlagResponse> deletedFlags = _flagQueryService.GetAllDeleted(1, int.MaxValue);
+        IPagedList<FlagResponse> deletedFlags = _flagQueryService.GetAllDeleted(1, PaginationRules.MaxPageSize);
 
         IEnumerable<Guid> deletedFlagIds = deletedFlags.Select(f => f.Id);
 

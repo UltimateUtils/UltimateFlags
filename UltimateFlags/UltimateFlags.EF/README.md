@@ -107,6 +107,7 @@ IFlagCacheService
 2. `IFlagQueryService`
 
     Provides various methods for inspecting flag values.
+    The paged methods (`List`, `GetAllDeleted` and their async versions) take a `pageNumber` of 1 or greater and a `pageSize` between 1 and 1000 (`PaginationRules.MaxPageSize`); otherwise they throw `InvalidPaginationInfo`.
 
 
 3. `IFlagCommandService`

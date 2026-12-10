@@ -97,6 +97,14 @@ internal class FlagQueryService : IFlagQueryService
 
     public IPagedList<FlagResponse> GetAllDeleted(int pageNumber = 1, int pageSize = 20)
     {
+        if (!PaginationRules.IsValid(pageNumber, pageSize))
+        {
+            throw new InvalidPaginationInfo(PaginationRules.ErrorMessage)
+            {
+                Area = $"{nameof(FlagQueryService)}.{nameof(GetAllDeleted)}(pageNumber, pageSize)",
+            };
+        }
+
         using IServiceScope scope = _scopeFactory.CreateScope();
         IFlagManager flagManager = scope.ServiceProvider.GetRequiredService<IFlagManager>();
 
@@ -114,9 +122,9 @@ internal class FlagQueryService : IFlagQueryService
         using IServiceScope scope = _scopeFactory.CreateScope();
         IFlagManager flagManager = scope.ServiceProvider.GetRequiredService<IFlagManager>();
 
-        if (!_IsValidPaginationInfo(pageNumber, pageSize))
+        if (!PaginationRules.IsValid(pageNumber, pageSize))
         {
-            throw new InvalidPaginationInfo
+            throw new InvalidPaginationInfo(PaginationRules.ErrorMessage)
             {
                 Area = $"{nameof(FlagQueryService)}.{nameof(List)}(searchString, isOn, pageNumber, pageSize)",
             };
@@ -185,13 +193,5 @@ internal class FlagQueryService : IFlagQueryService
         CancellationToken cancellationToken = default)
     {
         return CompletedTasks.From(() => List(searchString, isOn, pageNumber, pageSize), cancellationToken);
-    }
-
-    private static bool _IsValidPaginationInfo(
-        int pageNumber,
-        int pageSize,
-        CancellationToken cancellationToken = default)
-    {
-        return pageNumber > 0 && pageSize > 0;
     }
 }

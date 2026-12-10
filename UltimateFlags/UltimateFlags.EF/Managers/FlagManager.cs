@@ -308,7 +308,7 @@ internal class FlagManager : IFlagManager
         {
             _logger.LogWarning(e, "{ErrorMessage}", e.Message);
 
-            throw new ConcurrencyConflict
+            throw new ConcurrencyConflict(null, e)
             {
                 Area = $"{nameof(FlagManager)}.{nameof(SaveChanges)}()",
             };
@@ -319,14 +319,14 @@ internal class FlagManager : IFlagManager
             {
                 _logger.LogWarning(e, "{ErrorMessage}", e.Message);
 
-                throw new FlagDuplicateFound
+                throw new FlagDuplicateFound(null, e)
                 {
                     Area = $"{nameof(FlagManager)}.{nameof(SaveChanges)}()",
                 };
             }
 
-            _logger.LogError(e, "{ErrorMessage}", e.Message);
-            return 0;
+            // Not a duplicate: rethrown so the caller can wrap it in its operation's ServerFault.
+            throw;
         }
     }
 
@@ -639,7 +639,7 @@ internal class FlagManager : IFlagManager
         {
             _logger.LogWarning(e, "{ErrorMessage}", e.Message);
 
-            throw new ConcurrencyConflict
+            throw new ConcurrencyConflict(null, e)
             {
                 Area = $"{nameof(FlagManager)}.{nameof(SaveChangesAsync)}()",
             };
@@ -652,15 +652,15 @@ internal class FlagManager : IFlagManager
                 {
                     _logger.LogWarning(e, "{ErrorMessage}", e.Message);
 
-                    throw new FlagDuplicateFound
+                    throw new FlagDuplicateFound(null, e)
                     {
                         Area = $"{nameof(FlagManager)}.{nameof(SaveChangesAsync)}()",
                     };
                 }
             }
 
-            _logger.LogError(e, "{ErrorMessage}", e.Message);
-            return 0;
+            // Not a duplicate: rethrown so the caller can wrap it in its operation's ServerFault.
+            throw;
         }
     }
 

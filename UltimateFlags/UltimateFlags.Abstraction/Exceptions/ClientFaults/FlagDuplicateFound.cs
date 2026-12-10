@@ -12,5 +12,9 @@ public class FlagDuplicateFound : ClientFault
     {
     }
 
+    public FlagDuplicateFound(string? message, Exception? innerException) : base(message, innerException)
+    {
+    }
+
     protected override ClientFaultReason Reason => ClientFaultReason.FlagDuplicateFound;
 }

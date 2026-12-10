@@ -41,9 +41,10 @@ internal class FlagCommandService : IFlagCommandService
 
         Flag createdEntity = flagManager.Create(creationRequest.ToEntity(parentKey));
 
-        return flagManager.SaveChanges() > 0
-            ? createdEntity.ToContract()
-            : throw new FlagCreationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Create)}(creationRequest)", };
+        flagManager.SaveChangesOrThrow(
+            inner => new FlagCreationFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(Create)}(creationRequest)", });
+
+        return createdEntity.ToContract();
 
         void _validateFlagName()
         {
@@ -85,10 +86,10 @@ internal class FlagCommandService : IFlagCommandService
 
         Flag updatedEntity = flagManager.Update(id, updateRequest);
 
-        return
-            flagManager.SaveChanges() > 0
-                ? updatedEntity.ToContract()
-                : throw new FlagUpdateFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Update)}(id, updateRequest)", };
+        flagManager.SaveChangesOrThrow(
+            inner => new FlagUpdateFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(Update)}(id, updateRequest)", });
+
+        return updatedEntity.ToContract();
     }
 
     public IEnumerable<FlagResponse> Delete(Guid id, Guid? concurrencyToken = null)
@@ -98,10 +99,10 @@ internal class FlagCommandService : IFlagCommandService
 
         IEnumerable<Flag> deletedEntities = flagManager.Delete(id, concurrencyToken);
 
-        return
-            flagManager.SaveChanges() > 0
-                ? deletedEntities.ToContracts()
-                : throw new FlagDeletionFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Delete)}(id, concurrencyToken)", };
+        flagManager.SaveChangesOrThrow(
+            inner => new FlagDeletionFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(Delete)}(id, concurrencyToken)", });
+
+        return deletedEntities.ToContracts();
     }
 
     public IEnumerable<FlagResponse> Purge(Guid id, Guid? concurrencyToken = null)
@@ -111,10 +112,10 @@ internal class FlagCommandService : IFlagCommandService
 
         IEnumerable<Flag> purgedEntity = flagManager.Purge(id, concurrencyToken);
 
-        return
-            flagManager.SaveChanges() > 0
-                ? purgedEntity.ToContracts()
-                : throw new FlagPurgeFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Purge)}(id, concurrencyToken)", };
+        flagManager.SaveChangesOrThrow(
+            inner => new FlagPurgeFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(Purge)}(id, concurrencyToken)", });
+
+        return purgedEntity.ToContracts();
     }
 
     public IEnumerable<FlagResponse> Restore(Guid id, Guid? concurrencyToken = null)
@@ -124,10 +125,10 @@ internal class FlagCommandService : IFlagCommandService
 
         IEnumerable<Flag> restoredEntities = flagManager.Restore(id, concurrencyToken);
 
-        return
-            flagManager.SaveChanges() > 0
-                ? restoredEntities.ToContracts()
-                : throw new FlagRestorationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Restore)}(id, concurrencyToken)", };
+        flagManager.SaveChangesOrThrow(
+            inner => new FlagRestorationFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(Restore)}(id, concurrencyToken)", });
+
+        return restoredEntities.ToContracts();
     }
 
     public void Enable(Guid id)
@@ -194,9 +195,11 @@ internal class FlagCommandService : IFlagCommandService
 
         Flag createdEntity = await flagManager.CreateAsync(creationRequest.ToEntity(parentKey), cancellationToken);
 
-        return await flagManager.SaveChangesAsync(cancellationToken) > 0
-            ? createdEntity.ToContract()
-            : throw new FlagCreationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(CreateAsync)}(creationRequest)", };
+        await flagManager.SaveChangesOrThrowAsync(
+            inner => new FlagCreationFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(CreateAsync)}(creationRequest)", },
+            cancellationToken);
+
+        return createdEntity.ToContract();
 
         void _validateFlagName()
         {
@@ -241,12 +244,11 @@ internal class FlagCommandService : IFlagCommandService
 
         Flag updatedEntity = await flagManager.UpdateAsync(id, updateRequest, cancellationToken);
 
-        int saveChanges = await flagManager.SaveChangesAsync(cancellationToken);
+        await flagManager.SaveChangesOrThrowAsync(
+            inner => new FlagUpdateFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(UpdateAsync)}(id, updateRequest)", },
+            cancellationToken);
 
-        return
-            saveChanges > 0
-                ? updatedEntity.ToContract()
-                : throw new FlagUpdateFailed { Area = $"{nameof(FlagCommandService)}.{nameof(UpdateAsync)}(id, updateRequest)", };
+        return updatedEntity.ToContract();
     }
 
     public async Task<IEnumerable<FlagResponse>> DeleteAsync(
@@ -259,10 +261,11 @@ internal class FlagCommandService : IFlagCommandService
 
         IEnumerable<Flag> deletedEntities = await flagManager.DeleteAsync(id, concurrencyToken, cancellationToken);
 
-        return
-            await flagManager.SaveChangesAsync(cancellationToken) > 0
-                ? deletedEntities.ToContracts()
-                : throw new FlagDeletionFailed { Area = $"{nameof(FlagCommandService)}.{nameof(DeleteAsync)}(id, concurrencyToken)", };
+        await flagManager.SaveChangesOrThrowAsync(
+            inner => new FlagDeletionFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(DeleteAsync)}(id, concurrencyToken)", },
+            cancellationToken);
+
+        return deletedEntities.ToContracts();
     }
 
     public async Task<IEnumerable<FlagResponse>> PurgeAsync(
@@ -275,10 +278,11 @@ internal class FlagCommandService : IFlagCommandService
 
         IEnumerable<Flag> purgedEntities = await flagManager.PurgeAsync(id, concurrencyToken, cancellationToken);
 
-        return
-            await flagManager.SaveChangesAsync(cancellationToken) > 0
-                ? purgedEntities.ToContracts()
-                : throw new FlagPurgeFailed { Area = $"{nameof(FlagCommandService)}.{nameof(PurgeAsync)}(id, concurrencyToken)", };
+        await flagManager.SaveChangesOrThrowAsync(
+            inner => new FlagPurgeFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(PurgeAsync)}(id, concurrencyToken)", },
+            cancellationToken);
+
+        return purgedEntities.ToContracts();
     }
 
     public async Task<IEnumerable<FlagResponse>> RestoreAsync(
@@ -291,10 +295,11 @@ internal class FlagCommandService : IFlagCommandService
 
         IEnumerable<Flag> restoredEntities = await flagManager.RestoreAsync(id, concurrencyToken, cancellationToken);
 
-        return
-            await flagManager.SaveChangesAsync(cancellationToken) > 0
-                ? restoredEntities.ToContracts()
-                : throw new FlagRestorationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(RestoreAsync)}(id, concurrencyToken)", };
+        await flagManager.SaveChangesOrThrowAsync(
+            inner => new FlagRestorationFailed(null, inner) { Area = $"{nameof(FlagCommandService)}.{nameof(RestoreAsync)}(id, concurrencyToken)", },
+            cancellationToken);
+
+        return restoredEntities.ToContracts();
     }
 
     public async Task EnableAsync(Guid id, CancellationToken cancellationToken = default)

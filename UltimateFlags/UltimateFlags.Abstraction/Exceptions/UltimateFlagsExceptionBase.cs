@@ -10,6 +10,10 @@ public abstract class UltimateFlagsExceptionBase : Exception
     {
     }
 
+    protected UltimateFlagsExceptionBase(string? message, Exception? innerException) : base(message, innerException)
+    {
+    }
+
     public required string Area { get; set; }
 
     public IDictionary<string, string>? Details { get; set; }

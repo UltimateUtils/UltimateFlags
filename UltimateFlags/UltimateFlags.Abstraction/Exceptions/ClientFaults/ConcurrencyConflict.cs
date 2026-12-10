@@ -12,5 +12,9 @@ public class ConcurrencyConflict : ClientFault
     {
     }
 
+    public ConcurrencyConflict(string? message, Exception? innerException) : base(message, innerException)
+    {
+    }
+
     protected override ClientFaultReason Reason => ClientFaultReason.ConcurrencyConflict;
 }

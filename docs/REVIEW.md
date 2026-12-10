@@ -15,7 +15,7 @@
 | 4 | 중간 | Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐 | 코드 분석 |
 | 5 | 중간 | Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음) | 코드 분석 |
 | 6 | 낮음 | 존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생 | 재현됨 |
-| 7 | 낮음 | 중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐 | 코드 분석 |
+| 7 | 낮음 | ~~중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐~~ **수정됨** | 코드 분석 |
 | 8 | 낮음 | ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음) | 코드 분석 |
 | 9 | 낮음 | `GetAllDeleted`에 페이지 정보 검증 없음 (`List`에는 있음) | 코드 분석 |
 | 10 | 사소 | ~~문서 주석, `Area` 문자열의 복사·붙여넣기 오류~~ **수정됨** | 코드 분석 |
@@ -120,6 +120,12 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 `deleted: null`로 조회한 뒤 null이면 `FlagNotFound`, 삭제되지 않은 상태면 `FlagNotDeleted`를 던집니다. `_Restore`가 이미 이 방식입니다.
 
 ## 7. [낮음] 중복 외의 `DbUpdateException`이 사라짐
+
+> **수정됨 (2026-12-10)**
+> - `FlagManager.SaveChanges`/`SaveChangesAsync`는 중복이 아닌 `DbUpdateException`을 0으로 바꾸지 않고 그대로 다시 던집니다.
+> - 서비스는 새 확장 메서드 `SaveChangesOrThrow`/`SaveChangesOrThrowAsync`(`UltimateFlags.EF/Managers/FlagManagerExtensions.cs`)로 저장합니다. 저장이 실패하면 그 작업의 `ServerFault`(`FlagCreationFailed` 등)를 던지고, 원래 `DbUpdateException`을 `InnerException`에 담습니다. 저장된 행이 0개일 때는 전처럼 `InnerException` 없이 같은 예외를 던집니다.
+> - `UltimateFlagsExceptionBase`, `ClientFault`, `ServerFault`, 서버 예외 5종, `ConcurrencyConflict`, `FlagDuplicateFound`에 `(message, innerException)` 생성자를 추가했습니다. `ConcurrencyConflict`와 `FlagDuplicateFound`도 원인 예외를 담습니다.
+> - 회귀 테스트로 `Tests/UltimateFlags.EF.IntegrationTests/Features/SaveFailure.feature`를 추가했습니다. 부모만 소프트 삭제된 상태에서 Purge하면 FK 위반이 나는데, 이 시나리오를 동기/비동기로 검증합니다.
 
 **위치**
 - `UltimateFlags.EF/Managers/FlagManager.cs:316-330`, `:647-664`

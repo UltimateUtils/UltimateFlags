@@ -12,5 +12,9 @@ public class FlagCreationFailed : ServerFault
     {
     }
 
+    public FlagCreationFailed(string? message, Exception? innerException) : base(message, innerException)
+    {
+    }
+
     protected override ServerFaultReason Reason => ServerFaultReason.FlagCreationFailed;
 }

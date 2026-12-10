@@ -12,5 +12,9 @@ public class FlagPurgeFailed : ServerFault
     {
     }
 
+    public FlagPurgeFailed(string? message, Exception? innerException) : base(message, innerException)
+    {
+    }
+
     protected override ServerFaultReason Reason => ServerFaultReason.FlagPurgeFailed;
 }

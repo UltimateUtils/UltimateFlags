@@ -12,6 +12,10 @@ public abstract class ServerFault : UltimateFlagsExceptionBase
     {
     }
 
+    protected ServerFault(string? message, Exception? innerException) : base(message, innerException)
+    {
+    }
+
     protected abstract ServerFaultReason Reason { get; }
 
     public override string GetReason()

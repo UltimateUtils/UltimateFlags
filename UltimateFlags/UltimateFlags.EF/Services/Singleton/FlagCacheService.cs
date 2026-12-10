@@ -47,12 +47,7 @@ internal class FlagCacheService : IFlagCacheService
         if (_flagCacheEntryOptions is null)
             return _IsOn(key);
 
-        return
-            _flagCache.Cache
-                .GetOrCreate(
-                    key,
-                    _ => _IsOn(key),
-                    _flagCacheEntryOptions);
+        return _flagCache.GetOrRead(key, () => _IsOn(key), _flagCacheEntryOptions);
     }
 
     public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
@@ -60,22 +55,17 @@ internal class FlagCacheService : IFlagCacheService
         if (_flagCacheEntryOptions is null)
             return _IsOnAsync(key, cancellationToken);
 
-        return
-            _flagCache.Cache
-                .GetOrCreateAsync(
-                    key,
-                    _ => _IsOnAsync(key, cancellationToken),
-                    _flagCacheEntryOptions);
+        return _flagCache.GetOrReadAsync(key, () => _IsOnAsync(key, cancellationToken), _flagCacheEntryOptions);
     }
 
     public void Evict(string key)
     {
-        _flagCache.Cache.Remove(key);
+        _flagCache.Evict(key);
     }
 
     public void Clear()
     {
-        _flagCache.Cache.Clear();
+        _flagCache.Invalidate();
     }
 
     private bool _IsOn(string key)

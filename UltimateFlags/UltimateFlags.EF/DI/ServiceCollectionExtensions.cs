@@ -24,8 +24,8 @@ public static class ServiceCollectionExtensions
 
         services._AddFlagDbContext<TContext>(optionsAction);
 
-        // services.AddMemoryCache();
         services.AddSingleton<FlagCache>();
+        services.AddSingleton<FlagCacheInvalidator>();
 
         services.AddScoped<IFlagQueryRepository, FlagQueryRepository>();
         services.AddScoped<IFlagCommandRepository, FlagCommandRepository>();
@@ -48,8 +48,8 @@ public static class ServiceCollectionExtensions
 
         services._AddFlagDbContext<TContext>(optionsAction);
 
-        // services.AddMemoryCache();
         services.AddSingleton<FlagCache>();
+        services.AddSingleton<FlagCacheInvalidator>();
 
         services.AddScoped<IFlagQueryRepository, FlagQueryRepository>();
         services.AddScoped<IFlagCommandRepository, FlagCommandRepository>();
@@ -86,7 +86,14 @@ public static class ServiceCollectionExtensions
         Action<DbContextOptionsBuilder>? optionsAction)
         where TContext : FlagDbContext
     {
-        services.AddDbContext<TContext>(optionsAction);
+        // FlagCacheInvalidator watches the context's transactions so that a flag write inside an application transaction
+        // clears the IsOn cache again when it commits.
+        services.AddDbContext<TContext>(
+            (serviceProvider, options) =>
+            {
+                optionsAction?.Invoke(options);
+                options.AddInterceptors(serviceProvider.GetRequiredService<FlagCacheInvalidator>());
+            });
 
         // AddDbContext<FlagDbContext> already registers FlagDbContext itself; aliasing it to itself would recurse.
         if (typeof(TContext) != typeof(FlagDbContext))

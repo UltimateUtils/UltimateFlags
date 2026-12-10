@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 1 | 높음 | ~~빈 이름(`""`) 플래그를 만들 수 있고, 그 자식의 Key가 루트 플래그 Key와 겹쳐 계층 판정이 깨짐~~ **수정됨** | 재현됨 |
 | 2 | 높음 | ~~`CacheTimeLimitInSec`를 0 이하로 설정하면 `IFlagCacheService` 생성 시 예외 발생~~ **수정됨** | 재현됨 |
-| 3 | 중간 | IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음 | 코드 분석 |
+| 3 | 중간 | ~~IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음~~ **수정됨** | 코드 분석 |
 | 4 | 중간 | ~~Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐~~ **수정됨** | 코드 분석 |
 | 5 | 중간 | ~~Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음)~~ **수정됨** | 코드 분석 |
 | 6 | 낮음 | ~~존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생~~ **수정됨** | 재현됨 |
@@ -80,6 +80,22 @@
 `ValidateDataAnnotations()`/`ValidateOnStart()`로 시작 시점에 검증하거나, `0`을 "캐시 사용 안 함"으로 정의하고 이 경우 `IFlagManager.IsOn`을 바로 호출합니다.
 
 ## 3. [중간] IsOn 캐시 무효화 경쟁 조건
+
+> **수정됨 (2026-12-10)**
+> - **같은 프로세스 안의 경쟁 조건:** `FlagCache`(`UltimateFlags/Utils/FlagCache.cs`)에 세대 번호를 넣었습니다.
+>   - `Invalidate()`와 `Evict()`는 세대 번호를 올린 뒤 캐시를 비웁니다.
+>   - 새 `GetOrRead`/`GetOrReadAsync`는 읽기 시작할 때의 세대 번호를 기억해 두고, 읽는 사이에 무효화가 있었으면 결과를 캐시에 넣지 않습니다. 세대 번호 확인과 저장은 같은 잠금 안에서 일어납니다.
+>   - Scoped/Singleton `FlagCacheService`의 `IsOn`/`IsOnAsync`/`Evict`/`Clear`가 모두 이 메서드들을 씁니다.
+> - **앱 트랜잭션:** 새 `FlagCacheInvalidator`(`UltimateFlags.EF/Db/FlagCacheInvalidator.cs`, `DbTransactionInterceptor`)를 추가했습니다.
+>   - 쓰기가 트랜잭션 안에서 일어나면 그 트랜잭션 Id를 기억했다가, EF를 통한 커밋 직후 캐시를 한 번 더 비웁니다.
+>   - 롤백이나 실패 시에는 기억만 지웁니다.
+>   - DI 등록이 이 인터셉터를 앱의 `TContext`에 추가합니다. 이를 위해 `UltimateFlags.EF`에 `Microsoft.EntityFrameworkCore.Relational` 의존성을 추가했습니다.
+> - **남은 한계:** `DbTransaction`을 직접 커밋하거나 `TransactionScope`를 쓰는 경우, 그리고 다른 프로세스의 변경은 TTL이 지나야 반영됩니다. EF README(영/한)에 적었습니다.
+> - **회귀 테스트:** `Tests/UltimateFlags.EF.IntegrationTests/Cache/CacheConsistencyTests.cs`(11개)를 추가했습니다.
+>   - 조회 도중 무효화가 일어나면 결과를 캐시하지 않는지 확인합니다. Scoped/Singleton, 동기/비동기와 대조군을 포함합니다.
+>   - 트랜잭션 안에서 바꾼 값이 커밋 후 보이는지 확인합니다. `ExecuteUpdate`/`SaveChanges` 경로, 동기/비동기 커밋을 다룹니다. SQLite 파일 DB에 연결 두 개를 써서 검증합니다.
+>   - 롤백한 경우도 확인합니다.
+>   - 수정 전에는 8개가 실패했습니다.
 
 **위치**
 - `UltimateFlags.EF/Managers/FlagManager.cs:670-673` (`_InvalidateCache`)

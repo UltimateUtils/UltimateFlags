@@ -124,6 +124,8 @@ public void Evict(string key); // Remove a single cache item
 public void Clear();           // Remove all cached items
 ```
 
+    A flag change made through this process clears the whole cache, so the next call reflects it right away. If the change is made inside a transaction of your DbContext, the cache is cleared again when that transaction is committed through EF (`Database.CommitTransaction()` or `IDbContextTransaction.Commit()`). A transaction committed outside EF (a `DbTransaction` committed directly, or a `TransactionScope`), and changes made by other processes sharing the DB, show up once the cached results expire.
+
     The maximum cache duration can be set through configuration.
     The default is 60 seconds. Setting it to `0` turns the cache off, so every call reads the flags from the DB. A negative value fails options validation at startup.
     When using environment variables, set the following value:

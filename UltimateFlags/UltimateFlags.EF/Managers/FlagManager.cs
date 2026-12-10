@@ -4,9 +4,9 @@ using UltimateFlags.Abstraction.Contracts;
 using UltimateFlags.Abstraction.Entities;
 using UltimateFlags.Abstraction.Exceptions.ClientFaults;
 using UltimateFlags.Abstraction.Exceptions.ServerFaults;
+using UltimateFlags.EF.Db;
 using UltimateFlags.EF.Repositories;
 using UltimateFlags.Helpers;
-using UltimateFlags.Utils;
 using UltimatePagination;
 using UltimatePagination.Abstraction;
 using UltimatePagination.EF;
@@ -21,18 +21,22 @@ internal class FlagManager : IFlagManager
 
     private readonly IFlagCommandRepository _flagCommandRepository;
 
-    private readonly FlagCache _flagCache;
+    private readonly FlagCacheInvalidator _flagCacheInvalidator;
+
+    private readonly FlagDbContext _flagDbContext;
 
     public FlagManager(
         ILogger<FlagManager> logger,
         IFlagQueryRepository flagQueryRepository,
         IFlagCommandRepository flagCommandRepository,
-        FlagCache flagCache)
+        FlagCacheInvalidator flagCacheInvalidator,
+        FlagDbContext flagDbContext)
     {
         _logger = logger;
         _flagQueryRepository = flagQueryRepository;
         _flagCommandRepository = flagCommandRepository;
-        _flagCache = flagCache;
+        _flagCacheInvalidator = flagCacheInvalidator;
+        _flagDbContext = flagDbContext;
     }
 
     public Flag Create(Flag entity)
@@ -666,10 +670,11 @@ internal class FlagManager : IFlagManager
 
     // Any write can change the IsOn result of the written flag and of every key below it (and creating a flag can turn
     // a cached "missing => false" into true), so the whole in-process IsOn cache is cleared rather than single keys.
+    // Inside an application transaction it is cleared again when the transaction commits (see FlagCacheInvalidator).
     // Other processes sharing the DB still see their own cached values until CacheTimeLimitInSec expires.
     private void _InvalidateCache()
     {
-        _flagCache.Cache.Clear();
+        _flagCacheInvalidator.Invalidate(_flagDbContext);
     }
 
     // A failed insert whose (Name, ParentId) now exists in the DB lost a race with a concurrent create.

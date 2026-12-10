@@ -124,6 +124,8 @@ public void Evict(string key); // 하나의 cache 아이템 제거
 public void Clear();           // cache된 모든 아이템 제거
 ```
 
+    이 프로세스에서 flag을 변경하면 cache 전체가 비워지므로 다음 호출부터 바로 반영됩니다. 변경이 DbContext의 transaction 안에서 일어난 경우에는, 그 transaction이 EF를 통해(`Database.CommitTransaction()` 또는 `IDbContextTransaction.Commit()`) commit될 때 cache가 한 번 더 비워집니다. EF 밖에서 commit된 transaction(`DbTransaction`을 직접 commit하거나 `TransactionScope`를 사용하는 경우)과, 같은 DB를 쓰는 다른 프로세스의 변경은 cache된 값이 만료된 뒤에 반영됩니다.
+
     Cache의 최대 유지 시간은 configuration을 통해서 설정할 수 있습니다.
     기본값은 60초입니다. `0`으로 설정하면 cache를 사용하지 않고 매번 DB에서 flag를 읽습니다. 음수는 시작 시 options 검증에서 거부됩니다.
     환경변수를 이용할 경우 다음 값을 설정하면 됩니다.

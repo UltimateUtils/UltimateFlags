@@ -76,6 +76,10 @@ public static class ServiceCollectionExtensions
     {
         IConfigurationSection configurationSection = configuration.GetSection(UltimateFlagConfiguration.SectionName);
 
+        // FlagsComplexProvider is built on first use; checking the flags here makes an invalid configuration fail at
+        // registration instead of on the first request. A later invalid reload is logged and the previous flags are kept.
+        _ = configurationSection.Get<UltimateFlagConfiguration>()?.Flags.GetFlagsComplex();
+
         services.Configure<UltimateFlagConfiguration>(configurationSection);
         services.AddSingleton<FlagsComplexProvider>();
 

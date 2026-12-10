@@ -13,7 +13,7 @@
 | 2 | 높음 | ~~`CacheTimeLimitInSec`를 0 이하로 설정하면 `IFlagCacheService` 생성 시 예외 발생~~ **수정됨** | 재현됨 |
 | 3 | 중간 | IsOn 캐시 무효화 경쟁 조건: 쓰기 직후에도 이전 값이 TTL 동안 캐시에 남을 수 있음 | 코드 분석 |
 | 4 | 중간 | Configuration 백엔드의 모든 `*Async` 메서드가 `NotSupported`를 던짐 | 코드 분석 |
-| 5 | 중간 | Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음) | 코드 분석 |
+| 5 | 중간 | ~~Configuration 백엔드가 설정 파일의 `Key`를 그대로 믿음 (Name/Parent와 일치 검증 없음)~~ **수정됨** | 코드 분석 |
 | 6 | 낮음 | ~~존재하지 않는 ID로 `Purge`하면 문서와 달리 `FlagNotFound`가 아닌 `FlagNotDeleted` 발생~~ **수정됨** | 재현됨 |
 | 7 | 낮음 | ~~중복 외의 `DbUpdateException`을 삼키고 0을 반환해 원인 예외가 사라짐~~ **수정됨** | 코드 분석 |
 | 8 | 낮음 | ReadOnly `FlagQueryRepository.ReadAll(parentId, …)`가 `parentId`를 무시함 (현재 호출부 없음) | 코드 분석 |
@@ -107,6 +107,20 @@ DI 주석에 따르면 라이브러리는 앱의 DbContext와 트랜잭션을 �
 조회 계열은 `Task.FromResult(동기 결과)`로 구현하고, `Evict`/`Clear`는 아무것도 하지 않게 합니다. 쓰기 계열만 `NotSupported`로 남깁니다.
 
 ## 5. [중간] Configuration 백엔드가 설정의 `Key`를 검증하지 않음
+
+> **수정됨 (2026-12-10)**
+> - `FlagsConfigExtensions.GetFlagsComplex`가 플래그 사전을 만들기 전에 설정 전체를 검사합니다. 잡아내는 문제는 다음과 같습니다.
+>   - `Id` 누락·중복
+>   - 이름 규칙(`FlagNameRules`) 위반
+>   - 존재하지 않는 `ParentId`
+>   - `ParentId` 순환
+>   - `Key` 누락, 또는 `Key`가 계층을 따라 이어 붙인 `Name`과 다름(기대값을 함께 표시)
+>   - 같은 부모 아래 `Key`·`Name` 중복
+> - 문제는 첫 번째에서 멈추지 않고 모두 모아 `InvalidOperationException` 하나로 알립니다. 메시지에 `Flags[i] ('이름')` 형태로 위치가 표시됩니다.
+> - `AddUltimateFlags`/`AddSingletonUltimateFlags`도 등록 시점에 설정을 검사하므로, 잘못된 설정은 첫 요청이 아니라 앱 시작 때 드러납니다. ReadOnly 변형은 원래 등록 시점에 플래그를 만들었습니다.
+> - 다시 읽은 설정이 잘못되면 전처럼 로그를 남기고 이전 플래그를 유지합니다. options validator를 쓰지 않은 이유는 설정을 다시 읽는 콜백 안에서 예외가 터지기 때문입니다.
+> - Configuration README(영/한)에 검증 규칙을 추가했습니다. 예제 `UltimateFlags.Configuration.Api`가 새 검증을 통과해 정상적으로 시작되는 것도 확인했습니다.
+> - 회귀 테스트로 `Tests/UltimateFlags.Configuration.IntegrationTests/Config/FlagsConfigurationValidationTests.cs`(51개)를 추가했습니다. 잘못된 설정 11종을 등록 방식 4가지 모두에서 검사하고, 문제를 한 번에 모두 알리는지, 정상 설정이 통과하는지, `Key`가 어긋난 설정을 다시 읽으면 이전 플래그가 유지되는지도 확인합니다.
 
 **위치**
 - `UltimateFlags.Configuration/Config/FlagsConfigExtensions.cs:24-51`

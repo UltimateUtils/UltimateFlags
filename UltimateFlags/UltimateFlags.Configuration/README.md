@@ -36,6 +36,7 @@ Because of this, there are a few special concepts you need to understand.
     The `Key` is the definitive criterion for determining whether a feature is on or off.
     Every flag has a unique `Key`.
     Once a flag is created, its `Name` and `Key` cannot be changed.
+    The configured flags are checked when they are registered: every flag needs an `Id`, a valid `Name` (not empty, no dot or whitespace), an existing `ParentId`, and a `Key` that matches its `Name`s along the hierarchy. Otherwise registration throws an `InvalidOperationException` listing every problem. An invalid configuration reload is logged and the previous flags are kept.
 
 
 3. Soft-delete

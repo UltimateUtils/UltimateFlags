@@ -36,6 +36,7 @@ Multi-Tenant 환경에서 특히 힘을 발휘할 수 있습니다.
     `Key`는 해당 feature가 켜져 있는지 꺼져 있는지를 정할 결정적인 기준이 됩니다.
     모든 flag은 고유한 `Key` 값을 갖게 됩니다.
     일단 flag을 생성한 후에는 `Name`과 `Key` 값을 변경할 수 없습니다.
+    설정된 flag들은 등록 시점에 검사됩니다. 모든 flag은 `Id`, 올바른 `Name`(비어 있지 않고 dot(.)이나 공백 문자가 없음), 실제로 존재하는 `ParentId`, 그리고 hierarchy를 따라 `Name`들을 연결한 것과 일치하는 `Key`를 가져야 합니다. 그렇지 않으면 등록할 때 모든 문제를 나열한 `InvalidOperationException`이 발생합니다. 설정을 다시 읽을 때 잘못된 값이 들어오면 로그를 남기고 이전 flag들을 유지합니다.
 
 
 3. Soft-delete

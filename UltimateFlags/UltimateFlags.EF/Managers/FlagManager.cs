@@ -163,13 +163,13 @@ internal class FlagManager : IFlagManager
         {
             throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(Enable)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(Enable)}(key)",
             };
         }
 
         throw new FlagUpdateFailed
         {
-            Area = $"{nameof(FlagManager)}.{nameof(Enable)}(id)",
+            Area = $"{nameof(FlagManager)}.{nameof(Enable)}(key)",
         };
     }
 
@@ -241,13 +241,13 @@ internal class FlagManager : IFlagManager
         {
             throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(Disable)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(Disable)}(key)",
             };
         }
 
         throw new FlagUpdateFailed
         {
-            Area = $"{nameof(FlagManager)}.{nameof(Disable)}(id)",
+            Area = $"{nameof(FlagManager)}.{nameof(Disable)}(key)",
         };
     }
 
@@ -489,13 +489,13 @@ internal class FlagManager : IFlagManager
         {
             throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(EnableAsync)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(EnableAsync)}(key)",
             };
         }
 
         throw new FlagUpdateFailed
         {
-            Area = $"{nameof(FlagManager)}.{nameof(EnableAsync)}(id)",
+            Area = $"{nameof(FlagManager)}.{nameof(EnableAsync)}(key)",
         };
     }
 
@@ -570,13 +570,13 @@ internal class FlagManager : IFlagManager
         {
             throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(DisableAsync)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(DisableAsync)}(key)",
             };
         }
 
         throw new FlagUpdateFailed
         {
-            Area = $"{nameof(FlagManager)}.{nameof(DisableAsync)}(id)",
+            Area = $"{nameof(FlagManager)}.{nameof(DisableAsync)}(key)",
         };
     }
 
@@ -689,7 +689,7 @@ internal class FlagManager : IFlagManager
             _flagCommandRepository.Get(id, deleted: false)
             ?? throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(_Delete)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(_Delete)}(id, concurrencyToken)",
             };
 
         Flag deletedRoot = _flagCommandRepository.Delete(rootToDelete, concurrencyToken);
@@ -722,7 +722,7 @@ internal class FlagManager : IFlagManager
             await _flagCommandRepository.GetAsync(id, deleted: false, cancellationToken: cancellationToken)
             ?? throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(_DeleteAsync)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(_DeleteAsync)}(id, concurrencyToken)",
             };
 
         Flag deletedRoot = _flagCommandRepository.Delete(rootToDelete, concurrencyToken);
@@ -757,7 +757,7 @@ internal class FlagManager : IFlagManager
             _flagQueryRepository.Read(id, deleted: true)
             ?? throw new FlagNotDeleted
             {
-                Area = $"{nameof(FlagManager)}.{nameof(Delete)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(_Purge)}(id, concurrencyToken)",
             };
 
         Flag purgedRoot = _flagCommandRepository.Purge(rootToDelete, concurrencyToken);
@@ -790,7 +790,7 @@ internal class FlagManager : IFlagManager
             await _flagQueryRepository.ReadAsync(id, deleted: true, cancellationToken: cancellationToken)
             ?? throw new FlagNotDeleted
             {
-                Area = $"{nameof(FlagManager)}.{nameof(Delete)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(_PurgeAsync)}(id, concurrencyToken)",
             };
 
         Flag purgedRoot = _flagCommandRepository.Purge(rootToDelete, concurrencyToken);
@@ -825,7 +825,7 @@ internal class FlagManager : IFlagManager
             _flagCommandRepository.Get(id, deleted: null)
             ?? throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(_Delete)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",
             };
 
         if (!leafToRestore.DeletedAt.HasValue)
@@ -877,14 +877,14 @@ internal class FlagManager : IFlagManager
             await _flagCommandRepository.GetAsync(id, deleted: null, cancellationToken: cancellationToken)
             ?? throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(_Delete)}(id)",
+                Area = $"{nameof(FlagManager)}.{nameof(_RestoreAsync)}(id, concurrencyToken)",
             };
 
         if (!leafToRestore.DeletedAt.HasValue)
         {
             throw new FlagNotDeleted
             {
-                Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",
+                Area = $"{nameof(FlagManager)}.{nameof(_RestoreAsync)}(id, concurrencyToken)",
             };
         }
 
@@ -896,7 +896,7 @@ internal class FlagManager : IFlagManager
             await _flagCommandRepository.GetAsync(restoreResponse.Id, deleted: null, includeParent: true, cancellationToken)
             ?? throw new FlagNotFound
             {
-                Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",
+                Area = $"{nameof(FlagManager)}.{nameof(_RestoreAsync)}(id, concurrencyToken)",
             };
 
         foreach (Flag ancestor in _restoreAncestors(restoredLeaf))
@@ -918,7 +918,7 @@ internal class FlagManager : IFlagManager
                     _flagCommandRepository.Get(restored.Id, deleted: null, includeParent: true)
                     ?? throw new FlagNotFound
                     {
-                        Area = $"{nameof(FlagManager)}.{nameof(_Restore)}(id, concurrencyToken)",
+                        Area = $"{nameof(FlagManager)}.{nameof(_RestoreAsync)}(id, concurrencyToken)",
                     };
             }
         }

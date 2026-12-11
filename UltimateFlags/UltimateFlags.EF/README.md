@@ -124,6 +124,7 @@ public void Clear();           // Remove all cached items
 ```
 
     The maximum cache duration can be set through configuration.
+    The default is 60 seconds. Setting it to `0` turns the cache off, so every call reads the flags from the DB. A negative value fails options validation at startup.
     When using environment variables, set the following value:
 
     `UltimateFlags:CacheTimeLimitInSec` (Windows)

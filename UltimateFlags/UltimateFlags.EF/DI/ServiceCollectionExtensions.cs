@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using UltimateFlags.Abstraction.Config;
 using UltimateFlags.Abstraction.Services;
 using UltimateFlags.EF.Db;
@@ -19,10 +20,7 @@ public static class ServiceCollectionExtensions
         Action<DbContextOptionsBuilder>? optionsAction)
         where TContext : FlagDbContext
     {
-        IConfigurationSection configurationSection = configuration.GetSection(UltimateFlagConfiguration.SectionName);
-
-        if (configurationSection.Exists())
-            services.Configure<UltimateFlagConfiguration>(configurationSection);
+        services._AddUltimateFlagConfiguration(configuration);
 
         services._AddFlagDbContext<TContext>(optionsAction);
 
@@ -46,10 +44,7 @@ public static class ServiceCollectionExtensions
         Action<DbContextOptionsBuilder>? optionsAction)
         where TContext : FlagDbContext
     {
-        IConfigurationSection configurationSection = configuration.GetSection(UltimateFlagConfiguration.SectionName);
-
-        if (configurationSection.Exists())
-            services.Configure<UltimateFlagConfiguration>(configurationSection);
+        services._AddUltimateFlagConfiguration(configuration);
 
         services._AddFlagDbContext<TContext>(optionsAction);
 
@@ -65,6 +60,23 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFlagCommandService, Services.Singleton.FlagCommandService>();
 
         return services;
+    }
+
+    private static void _AddUltimateFlagConfiguration(this IServiceCollection services, IConfiguration configuration)
+    {
+        IConfigurationSection configurationSection = configuration.GetSection(UltimateFlagConfiguration.SectionName);
+
+        OptionsBuilder<UltimateFlagConfiguration> optionsBuilder = services.AddOptions<UltimateFlagConfiguration>();
+
+        if (configurationSection.Exists())
+            optionsBuilder.Bind(configurationSection);
+
+        // Checked when the host starts (ValidateOnStart), or else on the first read of the options.
+        optionsBuilder
+            .Validate(
+                ultimateFlagConfiguration => ultimateFlagConfiguration.CacheTimeLimitInSec >= 0,
+                $"{UltimateFlagConfiguration.SectionName}:{nameof(UltimateFlagConfiguration.CacheTimeLimitInSec)} must be 0 (cache off) or greater.")
+            .ValidateOnStart();
     }
 
     // The library's repositories depend on FlagDbContext, so it is resolved as the very TContext instance of the scope

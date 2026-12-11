@@ -308,25 +308,24 @@ internal class FlagManager : IFlagManager
         {
             _logger.LogWarning(e, "{ErrorMessage}", e.Message);
 
-            throw new ConcurrencyConflict
+            throw new ConcurrencyConflict(null, e)
             {
                 Area = $"{nameof(FlagManager)}.{nameof(SaveChanges)}()",
             };
         }
         catch (DbUpdateException e)
         {
+            _logger.LogWarning(e, "{ErrorMessage}", e.Message);
+
             if (_GetAddedFlags(e).Any(flag => _flagQueryRepository.Exists(flag.Name, flag.ParentId, deleted: null)))
             {
-                _logger.LogWarning(e, "{ErrorMessage}", e.Message);
-
-                throw new FlagDuplicateFound
+                throw new FlagDuplicateFound(null, e)
                 {
                     Area = $"{nameof(FlagManager)}.{nameof(SaveChanges)}()",
                 };
             }
 
-            _logger.LogError(e, "{ErrorMessage}", e.Message);
-            return 0;
+            throw;
         }
     }
 
@@ -639,7 +638,7 @@ internal class FlagManager : IFlagManager
         {
             _logger.LogWarning(e, "{ErrorMessage}", e.Message);
 
-            throw new ConcurrencyConflict
+            throw new ConcurrencyConflict(null, e)
             {
                 Area = $"{nameof(FlagManager)}.{nameof(SaveChangesAsync)}()",
             };
@@ -648,19 +647,18 @@ internal class FlagManager : IFlagManager
         {
             foreach (Flag flag in _GetAddedFlags(e))
             {
+                _logger.LogWarning(e, "{ErrorMessage}", e.Message);
+
                 if (await _flagQueryRepository.ExistsAsync(flag.Name, flag.ParentId, deleted: null, cancellationToken))
                 {
-                    _logger.LogWarning(e, "{ErrorMessage}", e.Message);
-
-                    throw new FlagDuplicateFound
+                    throw new FlagDuplicateFound(null, e)
                     {
                         Area = $"{nameof(FlagManager)}.{nameof(SaveChangesAsync)}()",
                     };
                 }
             }
 
-            _logger.LogError(e, "{ErrorMessage}", e.Message);
-            return 0;
+            throw;
         }
     }
 
@@ -677,7 +675,8 @@ internal class FlagManager : IFlagManager
     private static IEnumerable<Flag> _GetAddedFlags(DbUpdateException e)
     {
         return
-            e.Entries
+            e
+                .Entries
                 .Where(entry => entry.State == EntityState.Added)
                 .Select(entry => entry.Entity)
                 .OfType<Flag>();

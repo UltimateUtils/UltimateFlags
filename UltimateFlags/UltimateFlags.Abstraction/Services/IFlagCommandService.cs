@@ -19,7 +19,7 @@ public interface IFlagCommandService
     public FlagResponse Create(FlagCreationRequest creationRequest);
 
     /// <summary>
-    ///     Updates a FLAG by ID. Only name may be updated.
+    ///     Updates a FLAG by ID. Only IsOn and Description may be updated; an empty Description clears it.
     /// </summary>
     /// <param name="id">ID</param>
     /// <param name="updateRequest">Request contract of FLAG to update</param>
@@ -135,7 +135,7 @@ public interface IFlagCommandService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    ///     Updates a FLAG by ID. Only name may be updated.
+    ///     Updates a FLAG by ID. Only IsOn and Description may be updated; an empty Description clears it.
     /// </summary>
     /// <param name="id">ID</param>
     /// <param name="updateRequest">Request contract of FLAG to update</param>

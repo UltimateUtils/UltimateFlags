@@ -4,6 +4,7 @@
 - 기준일: 2026-12-10
 - 테스트 현황: `dotnet test UltimateFlags.slnx` 기준 전체 1,097개 통과 (EF 통합 885, Configuration 통합 210, 단위 2)
 - "재현됨" 표시는 SQLite in-memory 스크래치 프로그램으로 실제 동작을 확인했다는 뜻입니다.
+- 수정 내역과 업그레이드 시 확인할 점은 [`REVIEW-FIXES.md`](REVIEW-FIXES.md)에 정리했습니다.
 
 ## 요약
 

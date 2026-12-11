@@ -124,6 +124,7 @@ public void Clear();           // cache된 모든 아이템 제거
 ```
 
     Cache의 최대 유지 시간은 configuration을 통해서 설정할 수 있습니다.
+    기본값은 60초입니다. `0`으로 설정하면 cache를 사용하지 않고 매번 DB에서 flag를 읽습니다. 음수는 시작 시 options 검증에서 거부됩니다.
     환경변수를 이용할 경우 다음 값을 설정하면 됩니다.
 
     `UltimateFlags:CacheTimeLimitInSec` (Windows)

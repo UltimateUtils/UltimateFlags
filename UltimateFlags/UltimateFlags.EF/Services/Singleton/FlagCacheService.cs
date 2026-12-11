@@ -17,7 +17,8 @@ internal class FlagCacheService : IFlagCacheService
 
     private readonly FlagCache _flagCache;
 
-    private readonly MemoryCacheEntryOptions _flagCacheEntryOptions;
+    // null when CacheTimeLimitInSec is 0: the cache is off and every call reads the flags.
+    private readonly MemoryCacheEntryOptions? _flagCacheEntryOptions;
 
     public FlagCacheService(
         ILogger<FlagCacheService> logger,
@@ -29,43 +30,41 @@ internal class FlagCacheService : IFlagCacheService
         _serviceScopeFactory = serviceScopeFactory;
         _flagCache = flagCache;
 
+        int cacheTimeLimitInSec = options.Value.CacheTimeLimitInSec;
+
         _flagCacheEntryOptions =
-            new MemoryCacheEntryOptions
-            {
-                Size = 1,
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(options.Value.CacheTimeLimitInSec),
-            };
+            cacheTimeLimitInSec > 0
+                ? new MemoryCacheEntryOptions
+                {
+                    Size = 1,
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(cacheTimeLimitInSec),
+                }
+                : null;
     }
 
     public bool IsOn(string key)
     {
+        if (_flagCacheEntryOptions is null)
+            return _IsOn(key);
+
         return
             _flagCache.Cache
                 .GetOrCreate(
                     key,
-                    _ =>
-                    {
-                        using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
-                        IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
-
-                        return flagManager.IsOn(key);
-                    },
+                    _ => _IsOn(key),
                     _flagCacheEntryOptions);
     }
 
     public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
     {
+        if (_flagCacheEntryOptions is null)
+            return _IsOnAsync(key, cancellationToken);
+
         return
             _flagCache.Cache
                 .GetOrCreateAsync(
                     key,
-                    async _ =>
-                    {
-                        using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
-                        IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
-
-                        return await flagManager.IsOnAsync(key, cancellationToken);
-                    },
+                    _ => _IsOnAsync(key, cancellationToken),
                     _flagCacheEntryOptions);
     }
 
@@ -77,5 +76,21 @@ internal class FlagCacheService : IFlagCacheService
     public void Clear()
     {
         _flagCache.Cache.Clear();
+    }
+
+    private bool _IsOn(string key)
+    {
+        using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
+        IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
+
+        return flagManager.IsOn(key);
+    }
+
+    private async Task<bool> _IsOnAsync(string key, CancellationToken cancellationToken)
+    {
+        using IServiceScope serviceScope = _serviceScopeFactory.CreateScope();
+        IFlagManager flagManager = serviceScope.ServiceProvider.GetRequiredService<IFlagManager>();
+
+        return await flagManager.IsOnAsync(key, cancellationToken);
     }
 }

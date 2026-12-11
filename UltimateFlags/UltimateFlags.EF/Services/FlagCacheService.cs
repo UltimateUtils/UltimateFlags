@@ -14,11 +14,10 @@ internal class FlagCacheService : IFlagCacheService
 
     private readonly IFlagManager _flagManager;
 
-    private readonly UltimateFlagConfiguration _ultimateFlagConfiguration;
-
     private readonly FlagCache _flagCache;
 
-    private readonly MemoryCacheEntryOptions _flagCacheEntryOptions;
+    // null when CacheTimeLimitInSec is 0: the cache is off and every call reads the flags.
+    private readonly MemoryCacheEntryOptions? _flagCacheEntryOptions;
 
     public FlagCacheService(
         ILogger<FlagCacheService> logger,
@@ -28,26 +27,30 @@ internal class FlagCacheService : IFlagCacheService
     {
         _logger = logger;
         _flagManager = flagManager;
-        _ultimateFlagConfiguration = options.Value;
         _flagCache = flagCache;
 
+        int cacheTimeLimitInSec = options.Value.CacheTimeLimitInSec;
+
         _flagCacheEntryOptions =
-            new MemoryCacheEntryOptions
-            {
-                Size = 1,
-                // SlidingExpiration = TimeSpan.FromSeconds(3),
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(_ultimateFlagConfiguration.CacheTimeLimitInSec),
-            };
+            cacheTimeLimitInSec > 0
+                ? new MemoryCacheEntryOptions
+                {
+                    Size = 1,
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(cacheTimeLimitInSec),
+                }
+                : null;
     }
 
     public bool IsOn(string key)
     {
         return
-            _flagCache.Cache
-                .GetOrCreate(
-                    key,
-                    _ => _flagManager.IsOn(key),
-                    _flagCacheEntryOptions);
+            _flagCacheEntryOptions is null
+                ? _flagManager.IsOn(key)
+                : _flagCache.Cache
+                    .GetOrCreate(
+                        key,
+                        _ => _flagManager.IsOn(key),
+                        _flagCacheEntryOptions);
     }
 
     public void Evict(string key)
@@ -63,10 +66,12 @@ internal class FlagCacheService : IFlagCacheService
     public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
     {
         return
-            _flagCache.Cache
-                .GetOrCreateAsync(
-                    key,
-                    _ => _flagManager.IsOnAsync(key, cancellationToken),
-                    _flagCacheEntryOptions);
+            _flagCacheEntryOptions is null
+                ? _flagManager.IsOnAsync(key, cancellationToken)
+                : _flagCache.Cache
+                    .GetOrCreateAsync(
+                        key,
+                        _ => _flagManager.IsOnAsync(key, cancellationToken),
+                        _flagCacheEntryOptions);
     }
 }

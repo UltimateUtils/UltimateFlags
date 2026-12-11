@@ -8,7 +8,13 @@ public abstract class ServerFault : UltimateFlagsExceptionBase
     {
     }
 
-    protected ServerFault(string? message) : base(message)
+    protected ServerFault(string? message)
+        : base(message)
+    {
+    }
+
+    protected ServerFault(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

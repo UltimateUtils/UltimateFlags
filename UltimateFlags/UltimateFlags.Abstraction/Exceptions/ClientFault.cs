@@ -12,6 +12,11 @@ public abstract class ClientFault : UltimateFlagsExceptionBase
     {
     }
 
+    protected ClientFault(string? message, Exception? innerException)
+        : base(message, innerException)
+    {
+    }
+
     protected abstract ClientFaultReason Reason { get; }
 
     public override string GetReason()

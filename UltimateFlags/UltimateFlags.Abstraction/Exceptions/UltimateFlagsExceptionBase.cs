@@ -6,7 +6,13 @@ public abstract class UltimateFlagsExceptionBase : Exception
     {
     }
 
-    protected UltimateFlagsExceptionBase(string? message) : base(message)
+    protected UltimateFlagsExceptionBase(string? message)
+        : base(message)
+    {
+    }
+
+    protected UltimateFlagsExceptionBase(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

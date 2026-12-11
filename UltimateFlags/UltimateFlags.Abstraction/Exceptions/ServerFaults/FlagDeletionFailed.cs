@@ -8,7 +8,13 @@ public class FlagDeletionFailed : ServerFault
     {
     }
 
-    public FlagDeletionFailed(string? message) : base(message)
+    public FlagDeletionFailed(string? message)
+        : base(message)
+    {
+    }
+
+    public FlagDeletionFailed(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

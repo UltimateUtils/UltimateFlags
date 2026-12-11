@@ -127,7 +127,7 @@ internal class FlagCommandService : IFlagCommandService
         return
             flagManager.SaveChanges() > 0
                 ? restoredEntities.ToContracts()
-                : throw new FlagRestorationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Restore)}(id)", };
+                : throw new FlagRestorationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Restore)}(id, concurrencyToken)", };
     }
 
     public void Enable(Guid id)
@@ -278,7 +278,7 @@ internal class FlagCommandService : IFlagCommandService
         return
             await flagManager.SaveChangesAsync(cancellationToken) > 0
                 ? purgedEntities.ToContracts()
-                : throw new FlagPurgeFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Purge)}(id, concurrencyToken)", };
+                : throw new FlagPurgeFailed { Area = $"{nameof(FlagCommandService)}.{nameof(PurgeAsync)}(id, concurrencyToken)", };
     }
 
     public async Task<IEnumerable<FlagResponse>> RestoreAsync(
@@ -294,7 +294,7 @@ internal class FlagCommandService : IFlagCommandService
         return
             await flagManager.SaveChangesAsync(cancellationToken) > 0
                 ? restoredEntities.ToContracts()
-                : throw new FlagRestorationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(Restore)}(id)", };
+                : throw new FlagRestorationFailed { Area = $"{nameof(FlagCommandService)}.{nameof(RestoreAsync)}(id, concurrencyToken)", };
     }
 
     public async Task EnableAsync(Guid id, CancellationToken cancellationToken = default)

@@ -1,10 +1,11 @@
 using System.ComponentModel.DataAnnotations;
+using UltimateFlags.Abstraction.Entities;
 
 namespace UltimateFlags.Abstraction.Contracts;
 
 public record FlagCreationRequest
 {
-    [RegularExpression("^[^ .]*$", ErrorMessage = "Flag name may not have the following characters: dot(.), space(' ').")]
+    [RegularExpression(FlagNameKeyRules.NamePattern, ErrorMessage = FlagNameKeyRules.NameErrorMessage)]
     public required string Name { get; init; }
 
     public required bool IsOn { get; init; }

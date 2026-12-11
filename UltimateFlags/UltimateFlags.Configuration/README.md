@@ -33,6 +33,7 @@ Because of this, there are a few special concepts you need to understand.
     Each flag has its own `Name`.
     Depending on how you design it, this could be the name of a feature or the name of a customer, client, or tenant.
     Joining all the `Name`s (separated by dot, '.', character) along the flag hierarchy forms the `Key`.
+    So a `Name` must not be empty and may not contain a dot or whitespace; creating such a flag will result in malfunctioning in retrieving flags by key.
     The `Key` is the definitive criterion for determining whether a feature is on or off.
     Every flag has a unique `Key`.
     Once a flag is created, its `Name` and `Key` cannot be changed.

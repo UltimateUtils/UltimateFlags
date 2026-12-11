@@ -8,7 +8,13 @@ public class FlagPurgeFailed : ServerFault
     {
     }
 
-    public FlagPurgeFailed(string? message) : base(message)
+    public FlagPurgeFailed(string? message)
+        : base(message)
+    {
+    }
+
+    public FlagPurgeFailed(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

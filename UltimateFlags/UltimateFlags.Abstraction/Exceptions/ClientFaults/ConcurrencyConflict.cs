@@ -8,7 +8,13 @@ public class ConcurrencyConflict : ClientFault
     {
     }
 
-    public ConcurrencyConflict(string? message) : base(message)
+    public ConcurrencyConflict(string? message)
+        : base(message)
+    {
+    }
+
+    public ConcurrencyConflict(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

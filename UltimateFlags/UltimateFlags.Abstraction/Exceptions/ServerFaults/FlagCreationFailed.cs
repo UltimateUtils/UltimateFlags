@@ -8,7 +8,13 @@ public class FlagCreationFailed : ServerFault
     {
     }
 
-    public FlagCreationFailed(string? message) : base(message)
+    public FlagCreationFailed(string? message)
+        : base(message)
+    {
+    }
+
+    public FlagCreationFailed(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

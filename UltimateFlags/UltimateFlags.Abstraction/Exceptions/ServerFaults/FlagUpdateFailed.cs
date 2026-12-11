@@ -8,7 +8,13 @@ public class FlagUpdateFailed : ServerFault
     {
     }
 
-    public FlagUpdateFailed(string? message) : base(message)
+    public FlagUpdateFailed(string? message)
+        : base(message)
+    {
+    }
+
+    public FlagUpdateFailed(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

@@ -8,7 +8,13 @@ public class FlagDuplicateFound : ClientFault
     {
     }
 
-    public FlagDuplicateFound(string? message) : base(message)
+    public FlagDuplicateFound(string? message)
+        : base(message)
+    {
+    }
+
+    public FlagDuplicateFound(string? message, Exception? innerException)
+        : base(message, innerException)
     {
     }
 

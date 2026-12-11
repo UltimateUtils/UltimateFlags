@@ -38,7 +38,7 @@ public interface IFlagQueryService
     /// <param name="parentId">ParentId</param>
     /// <returns>Response contract</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the NAME and ParentId does not exist.
     /// </exception>
     public FlagResponse GetRequired(string name, Guid? parentId);
 
@@ -55,7 +55,7 @@ public interface IFlagQueryService
     /// <param name="key">KEY</param>
     /// <returns>Response contract</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the KEY does not exist.
     /// </exception>
     public FlagResponse GetRequired(string key);
 
@@ -71,13 +71,11 @@ public interface IFlagQueryService
     ///     Searches and retrieves FLAGs.
     /// </summary>
     /// <remarks>
-    ///     When the search string is passed in,
-    ///     The FLAG NAME will be searched.
-    ///     When the ParentId is passed in,
-    ///     the search will be only for the specified FLAG and children recursively.
+    ///     When the search string is passed in, FLAGs whose NAME contains it are returned.
+    ///     Soft-deleted FLAGs are excluded. Results are ordered by KEY.
     /// </remarks>
     /// <param name="searchString">Search string</param>
-    /// <param name="isOn">Is ON by key</param>
+    /// <param name="isOn">Filters by the FLAG's own IsOn value; ancestors are not taken into account</param>
     /// <param name="pageNumber">Page Number</param>
     /// <param name="pageSize">Page Size</param>
     /// <returns>Response contracts</returns>
@@ -123,7 +121,7 @@ public interface IFlagQueryService
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>Response contract</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the NAME and ParentId does not exist.
     /// </exception>
     public Task<FlagResponse> GetRequiredAsync(string name, Guid? parentId, CancellationToken cancellationToken = default);
 
@@ -142,7 +140,7 @@ public interface IFlagQueryService
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>Response contract</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the KEY does not exist.
     /// </exception>
     public Task<FlagResponse> GetRequiredAsync(string key, CancellationToken cancellationToken = default);
 
@@ -162,13 +160,11 @@ public interface IFlagQueryService
     ///     Searches and retrieves FLAGs.
     /// </summary>
     /// <remarks>
-    ///     When the search string is passed in,
-    ///     The FLAG NAME will be searched.
-    ///     When the ParentId is passed in,
-    ///     the search will be only for the specified FLAG and children recursively.
+    ///     When the search string is passed in, FLAGs whose NAME contains it are returned.
+    ///     Soft-deleted FLAGs are excluded. Results are ordered by KEY.
     /// </remarks>
     /// <param name="searchString">Search string</param>
-    /// <param name="isOn">Is ON by key</param>
+    /// <param name="isOn">Filters by the FLAG's own IsOn value; ancestors are not taken into account</param>
     /// <param name="pageNumber">Page Number</param>
     /// <param name="pageSize">Page Size</param>
     /// <param name="cancellationToken">CancellationToken</param>

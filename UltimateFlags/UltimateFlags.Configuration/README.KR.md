@@ -117,15 +117,23 @@ IFlagCacheService
 
 3. `IFlagCommandService`
 
-    Flag의 값들을 변경하는 여러 method들이 있으나, 모두 `NotSupported` exception을 던집니다.
-    Configuration의 값들을 이용하기 때문입니다. Flag 값 변경을 원하면 configuration에 직접 접근하여 변경해야 합니다.
-    UltimateFlags 서비스를 이용하여 변경할 수는 없습니다. 해당 기능을 원하시면 `UltimateFlags.EF` 등의 다른 패키지 사용을 고려해보세요.
+   Flag의 값들을 변경하는 여러 method들이 있으나, sync/async 모두 `NotSupported` exception을 던집니다.
+   Configuration의 값들을 이용하기 때문입니다. Flag 값 변경을 원하면 configuration에 직접 접근하여 변경해야 합니다.
+   UltimateFlags 서비스를 이용하여 변경할 수는 없습니다. 해당 기능을 원하시면 `UltimateFlags.EF` 등의 다른 패키지 사용을 고려해보세요.
 
 
 4. `IFlagCacheService`
 
-    `IFlagService`의 메소드들과 같은 결과를 반환하는 한 쌍의 메소드들이 있습니다. 단, memory cache를 통하여 결과값을 저장합니다. Cache를 통하여 가장 빠른 결과를 반환합니다.
-   Cache된 값들을 제거하는 다음 두 메소드도 제공합니다.
+   `IFlagService`와 같은 메소드들에, cache된 값을 제거하는 `Evict`와 `Clear`를 더한 서비스입니다.
+   이 패키지에서는 flag들이 이미 메모리에 있으므로 아무것도 cache하지 않습니다. `IsOn`/`IsOnAsync`는 `IFlagService`와 같은 결과를 반환하고, `Evict`와 `Clear`는 아무 일도 하지 않으며, `CacheTimeLimitInSec`는 효과가 없습니다.
+   이 서비스는 `IFlagCacheService`에 맞춰 작성한 코드가 cache를 사용하는 `UltimateFlags.EF`에서도 그대로 동작하도록 제공됩니다.
+
+```csharp
+public void Evict(string key); // 이 패키지에서는 아무 일도 하지 않음
+public void Clear();           // 이 패키지에서는 아무 일도 하지 않음
+```
+
+    `IFlagService`, `IFlagQueryService`, `IFlagCacheService`의 async 메소드들도 지원합니다. Flag들이 메모리에 있으므로 이미 완료된 task를 반환합니다.
 
 ```csharp
 public void Evict(string key); // 하나의 cache 아이템 제거

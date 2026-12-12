@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
-using UltimateFlags.Abstraction.Exceptions.ClientFaults;
 using UltimateFlags.Abstraction.Services;
 using UltimateFlags.Configuration.Managers;
+using UltimateFlags.Configuration.Utils;
 
 namespace UltimateFlags.Configuration.Services;
 
@@ -26,16 +26,16 @@ internal class FlagCacheService : IFlagCacheService
 
     public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
     {
-        throw new NotSupported { Area = $"{nameof(FlagCacheService)}.{nameof(IsOnAsync)}(key)", };
+        return CompletedTasks.From(() => IsOn(key), cancellationToken);
     }
 
     public void Evict(string key)
     {
-        throw new NotSupported { Area = $"{nameof(FlagCacheService)}.{nameof(Evict)}(key)", };
+        // Nothing is cached: the flags are read from the configuration in memory.
     }
 
     public void Clear()
     {
-        throw new NotSupported { Area = $"{nameof(FlagCacheService)}.{nameof(Clear)}()", };
+        // Nothing is cached: the flags are read from the configuration in memory.
     }
 }

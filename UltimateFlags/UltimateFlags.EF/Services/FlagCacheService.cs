@@ -53,16 +53,6 @@ internal class FlagCacheService : IFlagCacheService
                         _flagCacheEntryOptions);
     }
 
-    public void Evict(string key)
-    {
-        _flagCache.Cache.Remove(key);
-    }
-
-    public void Clear()
-    {
-        _flagCache.Cache.Clear();
-    }
-
     public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
     {
         return
@@ -73,5 +63,15 @@ internal class FlagCacheService : IFlagCacheService
                         key,
                         _ => _flagManager.IsOnAsync(key, cancellationToken),
                         _flagCacheEntryOptions);
+    }
+
+    public void Evict(string key)
+    {
+        _flagCache.Cache.Remove(key);
+    }
+
+    public void Clear()
+    {
+        _flagCache.Cache.Clear();
     }
 }

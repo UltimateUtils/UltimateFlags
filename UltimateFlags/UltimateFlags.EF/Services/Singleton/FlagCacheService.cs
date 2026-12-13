@@ -44,28 +44,26 @@ internal class FlagCacheService : IFlagCacheService
 
     public bool IsOn(string key)
     {
-        if (_flagCacheEntryOptions is null)
-            return _IsOn(key);
-
         return
-            _flagCache.Cache
-                .GetOrCreate(
-                    key,
-                    _ => _IsOn(key),
-                    _flagCacheEntryOptions);
+            _flagCacheEntryOptions is null
+                ? _IsOn(key)
+                : _flagCache.Cache
+                    .GetOrCreate(
+                        key,
+                        _ => _IsOn(key),
+                        _flagCacheEntryOptions);
     }
 
     public Task<bool> IsOnAsync(string key, CancellationToken cancellationToken = default)
     {
-        if (_flagCacheEntryOptions is null)
-            return _IsOnAsync(key, cancellationToken);
-
         return
-            _flagCache.Cache
-                .GetOrCreateAsync(
-                    key,
-                    _ => _IsOnAsync(key, cancellationToken),
-                    _flagCacheEntryOptions);
+            _flagCacheEntryOptions is null
+                ? _IsOnAsync(key, cancellationToken)
+                : _flagCache.Cache
+                    .GetOrCreateAsync(
+                        key,
+                        _ => _IsOnAsync(key, cancellationToken),
+                        _flagCacheEntryOptions);
     }
 
     public void Evict(string key)

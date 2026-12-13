@@ -97,6 +97,14 @@ internal class FlagQueryService : IFlagQueryService
 
     public IPagedList<FlagResponse> GetAllDeleted(int pageNumber = 1, int pageSize = 20)
     {
+        if (!_IsValidPaginationInfo(pageNumber, pageSize))
+        {
+            throw new InvalidPaginationInfo
+            {
+                Area = $"{nameof(FlagQueryService)}.{nameof(GetAllDeleted)}(pageNumber, pageSize)",
+            };
+        }
+
         using IServiceScope scope = _scopeFactory.CreateScope();
         IFlagManager flagManager = scope.ServiceProvider.GetRequiredService<IFlagManager>();
 

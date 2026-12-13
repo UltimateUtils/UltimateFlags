@@ -65,6 +65,9 @@ public interface IFlagQueryService
     /// <param name="pageNumber">PageNumber</param>
     /// <param name="pageSize">PageSize</param>
     /// <returns>PagedList of deleted FLAGs</returns>
+    /// <exception cref="InvalidPaginationInfo">
+    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    /// </exception>
     public IPagedList<FlagResponse> GetAllDeleted(int pageNumber = 1, int pageSize = 20);
 
     /// <summary>
@@ -79,6 +82,9 @@ public interface IFlagQueryService
     /// <param name="pageNumber">Page Number</param>
     /// <param name="pageSize">Page Size</param>
     /// <returns>Response contracts</returns>
+    /// <exception cref="InvalidPaginationInfo">
+    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    /// </exception>
     public IPagedList<FlagResponse> List(
         string? searchString = null,
         bool? isOn = null,
@@ -151,6 +157,9 @@ public interface IFlagQueryService
     /// <param name="pageSize">PageSize</param>
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>PagedList of deleted FLAGs</returns>
+    /// <exception cref="InvalidPaginationInfo">
+    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    /// </exception>
     public Task<IPagedList<FlagResponse>> GetAllDeletedAsync(
         int pageNumber = 1,
         int pageSize = 20,
@@ -169,6 +178,9 @@ public interface IFlagQueryService
     /// <param name="pageSize">Page Size</param>
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>Response contracts</returns>
+    /// <exception cref="InvalidPaginationInfo">
+    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    /// </exception>
     public Task<IPagedList<FlagResponse>> ListAsync(
         string? searchString = null,
         bool? isOn = null,

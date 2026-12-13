@@ -77,6 +77,14 @@ internal class FlagQueryService : IFlagQueryService
 
     public IPagedList<FlagResponse> GetAllDeleted(int pageNumber = 1, int pageSize = 20)
     {
+        if (!_IsValidPaginationInfo(pageNumber, pageSize))
+        {
+            throw new InvalidPaginationInfo
+            {
+                Area = $"{nameof(FlagQueryService)}.{nameof(GetAllDeleted)}(pageNumber, pageSize)",
+            };
+        }
+
         IPagedList<Flag> deletedEntities = _flagManager.GetAllDeleted(pageNumber, pageSize);
 
         return deletedEntities.Convert(entity => entity.ToContract());
@@ -169,6 +177,14 @@ internal class FlagQueryService : IFlagQueryService
         int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
+        if (!_IsValidPaginationInfo(pageNumber, pageSize))
+        {
+            throw new InvalidPaginationInfo
+            {
+                Area = $"{nameof(FlagQueryService)}.{nameof(GetAllDeletedAsync)}(pageNumber, pageSize)",
+            };
+        }
+
         IPagedList<Flag> deletedEntities = await _flagManager.GetAllDeletedAsync(pageNumber, pageSize, cancellationToken);
 
         return deletedEntities.Convert(entity => entity.ToContract());

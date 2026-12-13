@@ -60,6 +60,7 @@ internal class FlagManager : IFlagManager
         return
             _flagQueryRepository
                 .ReadAllDeleted()
+                .OrderBy(flag => flag.Key)
                 .Paginate(pageNumber, pageSize);
     }
 
@@ -358,6 +359,7 @@ internal class FlagManager : IFlagManager
             await
                 _flagQueryRepository
                     .ReadAllDeleted()
+                    .OrderBy(flag => flag.Key)
                     .PaginateAsync(pageNumber, pageSize, cancellationToken);
     }
 

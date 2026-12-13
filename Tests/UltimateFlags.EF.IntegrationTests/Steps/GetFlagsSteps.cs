@@ -8,6 +8,7 @@ using UltimateFlags.Abstraction.Contracts;
 using UltimateFlags.Abstraction.Services;
 using UltimateFlags.EF.IntegrationTests.Config;
 using UltimateFlags.EF.IntegrationTests.Db;
+using UltimatePagination.Abstraction;
 
 namespace UltimateFlags.EF.IntegrationTests.Steps;
 
@@ -140,6 +141,40 @@ public class GetFlagsSteps
         _scenarioContext.Set(deletedFlags);
     }
 
+    [When("I retrieve all deleted flags page by page with the page size, {int}")]
+    public void RetrieveAllDeletedFlagsPageByPage(int pageSize)
+    {
+        List<FlagResponse> deletedFlags = [];
+
+        for (int pageNumber = 1; ; pageNumber++)
+        {
+            IPagedList<FlagResponse> page = _flagQueryService.GetAllDeleted(pageNumber, pageSize);
+            deletedFlags.AddRange(page);
+
+            if (!page.HasNextPage)
+                break;
+        }
+
+        _scenarioContext.Set(deletedFlags.ToArray());
+    }
+
+    [When("I retrieve async all deleted flags page by page with the page size, {int}")]
+    public async Task RetrieveAsyncAllDeletedFlagsPageByPageAsync(int pageSize)
+    {
+        List<FlagResponse> deletedFlags = [];
+
+        for (int pageNumber = 1; ; pageNumber++)
+        {
+            IPagedList<FlagResponse> page = await _flagQueryService.GetAllDeletedAsync(pageNumber, pageSize);
+            deletedFlags.AddRange(page);
+
+            if (!page.HasNextPage)
+                break;
+        }
+
+        _scenarioContext.Set(deletedFlags.ToArray());
+    }
+
     #endregion When
 
     #region Then
@@ -179,6 +214,16 @@ public class GetFlagsSteps
         FlagResponse[] actualDeletedFlags = _scenarioContext.Get<FlagResponse[]>();
 
         Assert.That(actualDeletedFlags.Select(f => f.Id), Is.EquivalentTo(expectedDeletedIds));
+    }
+
+    [Then("the flags, {string}, are returned in this order")]
+    public void FlagsAreReturnedInThisOrder(string expectedIdsResponse)
+    {
+        Guid[] expectedIds = [.. expectedIdsResponse.Split(',').Select(Guid.Parse)];
+
+        FlagResponse[] actualFlags = _scenarioContext.Get<FlagResponse[]>();
+
+        Assert.That(actualFlags.Select(f => f.Id), Is.EqualTo(expectedIds));
     }
 
     #endregion Then

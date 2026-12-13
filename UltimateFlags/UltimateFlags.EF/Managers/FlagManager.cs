@@ -662,8 +662,9 @@ internal class FlagManager : IFlagManager
         }
     }
 
-    // Any write can change the IsOn result of the written flag and of every key below it (and creating a flag can turn
-    // a cached "missing => false" into true), so the whole in-process IsOn cache is cleared rather than single keys.
+    // Any write can change the IsOn result of the written flag and of every key below it
+    // (and creating a flag can turn a cached "missing => false" into true),
+    // so the whole in-process IsOn cache is cleared rather than single keys.
     // Other processes sharing the DB still see their own cached values until CacheTimeLimitInSec expires.
     private void _InvalidateCache()
     {

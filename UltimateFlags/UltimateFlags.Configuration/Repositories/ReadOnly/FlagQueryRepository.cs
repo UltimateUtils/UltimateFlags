@@ -85,7 +85,7 @@ public class FlagQueryRepository : IFlagQueryRepository
         {
             foreach (Flag flag in _flagsComplex.All)
             {
-                if (deleted is null || deleted == flag.DeletedAt.HasValue)
+                if ((deleted is null || deleted == flag.DeletedAt.HasValue) && flag.ParentId == parentId)
                 {
                     yield return flag;
                 }

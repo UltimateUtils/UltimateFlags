@@ -18,6 +18,8 @@
   </Folder>
   <Folder Name="/_SolutionItems/">
     <File Path=".editorconfig" />
+    <File Path="Directory.Packages.props" />
+    <File Path="UltimateFlags/Directory.Build.props" />
     <File Path=".gitignore" />
     <File Path="LICENSE" />
     <File Path="README.md" />

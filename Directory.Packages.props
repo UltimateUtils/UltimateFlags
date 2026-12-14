@@ -1,0 +1,46 @@
+<Project>
+
+    <!--
+        Central Package Management: every PackageReference in this repository takes its version from here.
+        A csproj lists only <PackageReference Include="..." /> without a Version.
+        Keep packages of one release train (EF Core, Microsoft.Extensions.*) on the same version.
+    -->
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+    <!-- Libraries -->
+    <ItemGroup>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.16"/>
+        <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16"/>
+        <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16"/>
+        <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16"/>
+        <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16"/>
+        <PackageVersion Include="UltimatePagination" Version="1.1.0"/>
+        <PackageVersion Include="UltimatePagination.Abstraction" Version="1.1.0"/>
+        <PackageVersion Include="UltimatePagination.EF" Version="1.1.0"/>
+    </ItemGroup>
+
+    <!-- Examples and tests -->
+    <ItemGroup>
+        <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16"/>
+        <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16"/>
+        <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16"/>
+        <PackageVersion Include="Seq.Extensions.Logging" Version="9.0.0"/>
+        <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.3.1"/>
+    </ItemGroup>
+
+    <!-- Test frameworks -->
+    <ItemGroup>
+        <PackageVersion Include="coverlet.collector" Version="6.0.4"/>
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.0"/>
+        <PackageVersion Include="NSubstitute" Version="6.2.0"/>
+        <PackageVersion Include="NUnit" Version="4.3.2"/>
+        <PackageVersion Include="NUnit.Analyzers" Version="4.7.0"/>
+        <PackageVersion Include="NUnit3TestAdapter" Version="5.0.0"/>
+        <PackageVersion Include="Reqnroll.Microsoft.Extensions.DependencyInjection" Version="3.3.4"/>
+        <PackageVersion Include="Reqnroll.NUnit" Version="3.3.4"/>
+    </ItemGroup>
+
+</Project>

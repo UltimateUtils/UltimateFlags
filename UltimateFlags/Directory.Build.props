@@ -1,0 +1,13 @@
+<Project>
+
+    <!--
+        Shared by the packable UltimateFlags.* libraries in this folder.
+        They reference each other with ProjectReference, and `dotnet pack` turns those into
+        package dependencies on this same version, so all packages are bumped and published together
+        (Abstraction -> UltimateFlags -> EF / Configuration).
+    -->
+    <PropertyGroup>
+        <Version>0.1.14</Version>
+    </PropertyGroup>
+
+</Project>

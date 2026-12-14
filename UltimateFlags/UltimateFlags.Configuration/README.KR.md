@@ -205,3 +205,19 @@ builder.Services.AddSingletonReadOnlyUltimateFlags(builder.Configuration);
 
     모든 서비스들이 `singleton`으로 등록되며, flag의 값들이 어플리케이션 시작시 읽어들인 configuration 값으로 고정됩니다.
     flag 값들의 재설정이 없어 빠르고 효율적입니다.
+
+
+## 검증
+
+Configuration의 flag들은 어플리케이션이 시작할 때 검증되며, 잘못된 flag이 있으면 발견된 문제를 모두 담은 `OptionsValidationException`과 함께 시작이 중단됩니다.
+
+ - 모든 flag은 `Id`를 갖고 있으며, 서로 같은 `Id`를 갖지 않습니다.
+ - 모든 `Name`은 이름 규칙을 따릅니다: 비어 있지 않고, dot(.)과 공백 문자를 포함하지 않습니다.
+ - 모든 `ParentId`는 다른 flag의 `Id`이며, `ParentId`를 따라가다 자기 자신으로 되돌아오지 않습니다.
+ - 모든 `Key`는 조상 flag들과 자신의 `Name`을 dot(.)으로 연결한 값이며, 서로 같은 `Key`를 갖지 않습니다.
+ - 부모가 삭제된(`DeletedAt`이 설정된) flag은 자신도 삭제되어 있어야 합니다. Flag을 삭제하면 자손들도 함께 삭제되므로, 삭제된 flag은 살아 있는 조상을 가질 수는 있어도 살아 있는 자손을 가질 수는 없습니다.
+
+`AddUltimateFlags()`와 `AddSingletonUltimateFlags()`는 호스트가 시작할 때(`ValidateOnStart`) 검증합니다.
+`AddReadOnlyUltimateFlags()`와 `AddSingletonReadOnlyUltimateFlags()`는 서비스를 등록할 때 flag들을 읽으므로, 그보다 더 이른 등록 시점에 검증합니다.
+
+Configuration이 잘못된 flag들로 reload되면, 어플리케이션은 이전 flag들을 계속 사용하고 문제를 error 로그로 남깁니다.

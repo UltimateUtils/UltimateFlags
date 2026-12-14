@@ -79,9 +79,24 @@ public static class ServiceCollectionExtensions
         services.Configure<UltimateFlagConfiguration>(configurationSection);
         services.AddSingleton<FlagsComplexProvider>();
 
+        // FlagsComplexProvider builds and validates the flags when it is created, which would otherwise be on the first flag read.
+        // Making it a dependency of a start-validated option has the host create it on start,
+        // so an invalid flag configuration stops the application from starting.
+        // UltimateFlagConfiguration itself is not validated: a reload would then throw from IOptionsMonitor,
+        // while the provider keeps the previous flags and logs when a reload is invalid.
+        services
+            .AddOptions<FlagsValidatedOnStart>()
+            .Validate<FlagsComplexProvider>((_, _) => true)
+            .ValidateOnStart();
+
         return services;
     }
 
+    // Built and validated at startup in place of the flags themselves; it has no settings of its own.
+    private sealed class FlagsValidatedOnStart;
+
+    // The flags are built, and so validated, here while the services are registered:
+    // an invalid flag configuration throws OptionsValidationException before the application starts.
     private static IServiceCollection _AddFlagsComplex(this IServiceCollection services, IConfiguration configuration)
     {
         IConfigurationSection configurationSection = configuration.GetSection(UltimateFlagConfiguration.SectionName);

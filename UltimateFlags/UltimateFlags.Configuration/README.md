@@ -205,3 +205,19 @@ builder.Services.AddSingletonReadOnlyUltimateFlags(builder.Configuration);
 
     All services are registered as `singleton`, and flag values are fixed to the configuration values read at application startup.
     Since flag values are never reloaded, it is fast and efficient.
+
+
+## Validation
+
+The flags in the configuration are validated when the application starts, and an invalid flag stops the start with an `OptionsValidationException` that lists every problem found:
+
+ - every flag has an `Id`, and no two flags share one
+ - every `Name` follows the name rules: not empty, no dot('.') and no whitespace
+ - every `ParentId` is the `Id` of another flag, and following the `ParentId`s never loops back
+ - every `Key` is the `Name`s of the flag's ancestors and its own, joined by dots, and no two flags share one
+ - a flag whose parent is deleted (`DeletedAt` set) is deleted too: deleting a flag deletes its descendants, so a deleted flag may have live ancestors but no live descendants
+
+With `AddUltimateFlags()` and `AddSingletonUltimateFlags()`, the check runs when the host starts (`ValidateOnStart`).
+With `AddReadOnlyUltimateFlags()` and `AddSingletonReadOnlyUltimateFlags()`, the flags are read while the services are registered, so the check runs there, even earlier.
+
+When the configuration is reloaded with invalid flags, the application keeps the previous flags and logs the problems as an error.

@@ -10,11 +10,14 @@ public interface IFlagCommandService
     /// </summary>
     /// <param name="creationRequest">Request contract of FLAG to create by Name and ParentId</param>
     /// <returns>Response contract of created FLAG</returns>
-    /// <exception cref="FlagDuplicateFound">
-    ///     FlagDuplicateFound will be thrown when the FLAG with the same KEY exists.
+    /// <exception cref="InvalidFlagName">
+    ///     InvalidFlagName will be thrown when the Name does not follow the FLAG name rules.
     /// </exception>
-    /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG specified by the ParentId does not exist.
+    /// <exception cref="FlagParentNotFound">
+    ///     FlagParentNotFound will be thrown when the FLAG specified by the ParentId does not exist or is soft-deleted.
+    /// </exception>
+    /// <exception cref="FlagDuplicateFound">
+    ///     FlagDuplicateFound will be thrown when a FLAG with the same KEY exists, including a soft-deleted one.
     /// </exception>
     public FlagResponse Create(FlagCreationRequest creationRequest);
 
@@ -25,7 +28,10 @@ public interface IFlagCommandService
     /// <param name="updateRequest">Request contract of FLAG to update</param>
     /// <returns>Response contract of updated FLAG</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist or is soft-deleted.
+    /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the ConcurrencyToken of the request is given and does not match the FLAG's ConcurrencyToken.
     /// </exception>
     public FlagResponse Update(Guid id, FlagUpdateRequest updateRequest);
 
@@ -36,7 +42,10 @@ public interface IFlagCommandService
     /// <param name="concurrencyToken">ConcurrencyToken</param>
     /// <returns>Response contracts of deleted FLAGs</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist or is already soft-deleted.
+    /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the concurrencyToken is given and does not match the FLAG's ConcurrencyToken.
     /// </exception>
     public IEnumerable<FlagResponse> Delete(Guid id, Guid? concurrencyToken = null);
 
@@ -52,14 +61,27 @@ public interface IFlagCommandService
     /// <exception cref="FlagNotDeleted">
     ///     FlagNotDeleted will be thrown when the FLAG is not soft-deleted.
     /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the concurrencyToken is given and does not match the FLAG's ConcurrencyToken.
+    /// </exception>
     public IEnumerable<FlagResponse> Purge(Guid id, Guid? concurrencyToken = null);
 
     /// <summary>
-    ///     Restores deleted FLAG and its deleted ancestors
+    ///     Restores a soft-deleted FLAG by ID and its soft-deleted ancestors.
+    ///     The concurrencyToken is checked against the FLAG with the ID only, not its ancestors.
     /// </summary>
     /// <param name="id">ID</param>
     /// <param name="concurrencyToken">ConcurrencyToken</param>
-    /// <returns>Restored FLAGs</returns>
+    /// <returns>Response contracts of restored FLAGs</returns>
+    /// <exception cref="FlagNotFound">
+    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    /// </exception>
+    /// <exception cref="FlagNotDeleted">
+    ///     FlagNotDeleted will be thrown when the FLAG is not soft-deleted.
+    /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the concurrencyToken is given and does not match the FLAG's ConcurrencyToken.
+    /// </exception>
     public IEnumerable<FlagResponse> Restore(Guid id, Guid? concurrencyToken = null);
 
     /// <summary>
@@ -124,11 +146,14 @@ public interface IFlagCommandService
     /// <param name="creationRequest">Request contract of FLAG to create by Name and ParentId</param>
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>Response contract of created FLAG</returns>
-    /// <exception cref="FlagDuplicateFound">
-    ///     FlagDuplicateFound will be thrown when the FLAG with the same KEY exists.
+    /// <exception cref="InvalidFlagName">
+    ///     InvalidFlagName will be thrown when the Name does not follow the FLAG name rules.
     /// </exception>
-    /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG specified by the ParentId does not exist.
+    /// <exception cref="FlagParentNotFound">
+    ///     FlagParentNotFound will be thrown when the FLAG specified by the ParentId does not exist or is soft-deleted.
+    /// </exception>
+    /// <exception cref="FlagDuplicateFound">
+    ///     FlagDuplicateFound will be thrown when a FLAG with the same KEY exists, including a soft-deleted one.
     /// </exception>
     public Task<FlagResponse> CreateAsync(
         FlagCreationRequest creationRequest,
@@ -142,7 +167,10 @@ public interface IFlagCommandService
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>Response contract of updated FLAG</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist or is soft-deleted.
+    /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the ConcurrencyToken of the request is given and does not match the FLAG's ConcurrencyToken.
     /// </exception>
     public Task<FlagResponse> UpdateAsync(
         Guid id,
@@ -157,7 +185,10 @@ public interface IFlagCommandService
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>Response contracts of deleted FLAGs</returns>
     /// <exception cref="FlagNotFound">
-    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist or is already soft-deleted.
+    /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the concurrencyToken is given and does not match the FLAG's ConcurrencyToken.
     /// </exception>
     public Task<IEnumerable<FlagResponse>> DeleteAsync(
         Guid id,
@@ -177,18 +208,31 @@ public interface IFlagCommandService
     /// <exception cref="FlagNotDeleted">
     ///     FlagNotDeleted will be thrown when the FLAG is not soft-deleted.
     /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the concurrencyToken is given and does not match the FLAG's ConcurrencyToken.
+    /// </exception>
     public Task<IEnumerable<FlagResponse>> PurgeAsync(
         Guid id,
         Guid? concurrencyToken = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    ///     Restores deleted FLAG and its deleted ancestors
+    ///     Restores a soft-deleted FLAG by ID and its soft-deleted ancestors.
+    ///     The concurrencyToken is checked against the FLAG with the ID only, not its ancestors.
     /// </summary>
     /// <param name="id">ID</param>
     /// <param name="concurrencyToken">ConcurrencyToken</param>
     /// <param name="cancellationToken">CancellationToken</param>
-    /// <returns>Restored FLAGs</returns>
+    /// <returns>Response contracts of restored FLAGs</returns>
+    /// <exception cref="FlagNotFound">
+    ///     FlagNotFound will be thrown when the FLAG with the ID does not exist.
+    /// </exception>
+    /// <exception cref="FlagNotDeleted">
+    ///     FlagNotDeleted will be thrown when the FLAG is not soft-deleted.
+    /// </exception>
+    /// <exception cref="ConcurrencyConflict">
+    ///     ConcurrencyConflict will be thrown when the concurrencyToken is given and does not match the FLAG's ConcurrencyToken.
+    /// </exception>
     public Task<IEnumerable<FlagResponse>> RestoreAsync(
         Guid id,
         Guid? concurrencyToken = null,

@@ -6,6 +6,7 @@
         package dependencies on this same version, so all packages are bumped and published together
         (Abstraction -> UltimateFlags -> EF / Configuration).
     -->
+
     <PropertyGroup>
         <Version>0.1.14</Version>
     </PropertyGroup>

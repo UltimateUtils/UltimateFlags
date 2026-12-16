@@ -64,7 +64,7 @@ public class GetFlagsSteps
     [When("I list all flags")]
     public void ListAllFlags()
     {
-        FlagResponse[] actualFlags = [.. _flagQueryService.List(pageSize: int.MaxValue)];
+        FlagResponse[] actualFlags = [.. _flagQueryService.List(pageSize: PaginationRules.MaxPageSize)];
 
         _scenarioContext.Set(actualFlags, ContextKeys.AllFlagsKey);
     }
@@ -72,7 +72,7 @@ public class GetFlagsSteps
     [When("I list async all flags")]
     public async Task ListAsyncAllFlagsAsync()
     {
-        FlagResponse[] actualFlags = [.. await _flagQueryService.ListAsync(pageSize: int.MaxValue)];
+        FlagResponse[] actualFlags = [.. await _flagQueryService.ListAsync(pageSize: PaginationRules.MaxPageSize)];
 
         _scenarioContext.Set(actualFlags, ContextKeys.AllFlagsKey);
     }

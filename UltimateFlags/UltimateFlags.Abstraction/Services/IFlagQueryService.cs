@@ -66,7 +66,8 @@ public interface IFlagQueryService
     /// <param name="pageSize">PageSize</param>
     /// <returns>PagedList of deleted FLAGs</returns>
     /// <exception cref="InvalidPaginationInfo">
-    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    ///     InvalidPaginationInfo will be thrown when the page number is less than 1,
+    ///     or the page size is less than 1 or greater than <see cref="PaginationRules.MaxPageSize" />.
     /// </exception>
     public IPagedList<FlagResponse> GetAllDeleted(int pageNumber = 1, int pageSize = 20);
 
@@ -83,7 +84,8 @@ public interface IFlagQueryService
     /// <param name="pageSize">Page Size</param>
     /// <returns>Response contracts</returns>
     /// <exception cref="InvalidPaginationInfo">
-    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    ///     InvalidPaginationInfo will be thrown when the page number is less than 1,
+    ///     or the page size is less than 1 or greater than <see cref="PaginationRules.MaxPageSize" />.
     /// </exception>
     public IPagedList<FlagResponse> List(
         string? searchString = null,
@@ -158,7 +160,8 @@ public interface IFlagQueryService
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>PagedList of deleted FLAGs</returns>
     /// <exception cref="InvalidPaginationInfo">
-    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    ///     InvalidPaginationInfo will be thrown when the page number is less than 1,
+    ///     or the page size is less than 1 or greater than <see cref="PaginationRules.MaxPageSize" />.
     /// </exception>
     public Task<IPagedList<FlagResponse>> GetAllDeletedAsync(
         int pageNumber = 1,
@@ -179,7 +182,8 @@ public interface IFlagQueryService
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>Response contracts</returns>
     /// <exception cref="InvalidPaginationInfo">
-    ///     InvalidPaginationInfo will be thrown when the page number or the page size is less than 1.
+    ///     InvalidPaginationInfo will be thrown when the page number is less than 1,
+    ///     or the page size is less than 1 or greater than <see cref="PaginationRules.MaxPageSize" />.
     /// </exception>
     public Task<IPagedList<FlagResponse>> ListAsync(
         string? searchString = null,
